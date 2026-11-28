@@ -7,7 +7,8 @@
 //   javac -encoding UTF-8 NetViz.java
 //   java NetViz                           … このPCの 40001 を中継する（受付 40002、画面 40090）
 //   java NetViz 192.168.0.10 40001        … 別のPC（隣の人）の 40001 を中継する
-//   画面：ブラウザで http://localhost:40090 を開く
+//   画面：起動するとブラウザが自動で開く（開かなければ http://localhost:40090 を打つ）
+//         自動で開かないようにするときは、最後に --no-browser を付ける
 //
 //   画面の中身の文字：⏎ は改行（\n、1バイト）、␍ は行頭へ戻る文字（\r、1バイト）
 //   管理者権限は要りません。終わるときは Ctrl + C。
@@ -15,6 +16,8 @@
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
+
+import java.awt.Desktop;
 
 import java.io.*;
 import java.net.*;
@@ -36,6 +39,10 @@ public class NetViz {
     static final long t0 = System.currentTimeMillis();
 
     public static void main(String[] args) throws Exception {
+        boolean browser = true;
+        java.util.List<String> a = new ArrayList<>();
+        for (String x : args) { if (x.equals("--no-browser")) browser = false; else a.add(x); }
+        args = a.toArray(new String[0]);
         if (args.length >= 1) targetHost = args[0];
         if (args.length >= 2) targetPort = Integer.parseInt(args[1]);
         if (args.length >= 3) listenPort = Integer.parseInt(args[2]);
@@ -50,6 +57,7 @@ public class NetViz {
         System.err.printf("[NetViz] 画面:  http://localhost:%d%n", webPort);
         System.err.printf("[NetViz] 中継:  *:%d  ──▶  %s:%d%n", listenPort, targetHost, targetPort);
         System.err.printf("[NetViz] クライアントの接続先ポートを %d にしてください%n", listenPort);
+        if (browser) openBrowser("http://localhost:" + webPort);
 
         ExecutorService pool = Executors.newCachedThreadPool(daemon());
         try (ServerSocket ss = new ServerSocket(listenPort)) {
@@ -57,6 +65,26 @@ public class NetViz {
                 Socket c = ss.accept();
                 pool.execute(() -> relay(c));
             }
+        }
+    }
+
+    // 画面をブラウザで開く。開けなければ、URL を打つように言うだけ（NetViz はそのまま動く）
+    static void openBrowser(String url) {
+        try {
+            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+                Desktop.getDesktop().browse(new URI(url));
+                System.err.println("[NetViz] ブラウザで画面を開きました");
+                return;
+            }
+        } catch (Exception ignored) { }
+        String os = System.getProperty("os.name", "").toLowerCase();
+        try {
+            if (os.contains("win")) new ProcessBuilder("rundll32", "url.dll,FileProtocolHandler", url).start();
+            else if (os.contains("mac")) new ProcessBuilder("open", url).start();
+            else new ProcessBuilder("xdg-open", url).start();
+            System.err.println("[NetViz] ブラウザで画面を開きました");
+        } catch (Exception e) {
+            System.err.println("[NetViz] ブラウザを開けませんでした。ブラウザのアドレス欄に " + url + " を打ってください");
         }
     }
 

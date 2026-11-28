@@ -343,7 +343,7 @@ details.extra.fold .extra-body p.note{margin:8px 0;}
     </div>
     <a class="mid" href="#all">みんなの進み具合 ↓</a>
     </div>
-    <span class="updated" title="この資料を最後に直した日時">最終更新<b>2026-11-28 16:40</b></span>
+    <span class="updated" title="この資料を最後に直した日時">最終更新<b>2026-11-28 18:17</b></span>
   </div>
 </header>
 
@@ -489,7 +489,7 @@ details.extra.fold .extra-body p.note{margin:8px 0;}
   </ol>
 <pre class="code">java NetViz</pre>
   <ol class="steps" start="2">
-    <li>ブラウザで新しいタブを開き、アドレス欄に次を打って <code>Enter</code></li>
+    <li><b>ブラウザが自動で開き</b>、NetViz の画面が出る。開かなかったときだけ、ブラウザのアドレス欄に次を打って <code>Enter</code></li>
   </ol>
 <pre class="code">http://localhost:40090</pre>
   <div class="ainote"><b>★ 「Windows セキュリティの重要な警告」の小窓が出たら、「キャンセル」で閉じます。</b> このPCの中だけの通信には影響しません。</div>
@@ -707,7 +707,7 @@ BODY=slow but</pre>
   </ol>
 <pre class="code">java NetViz 192.168.0.10 40001</pre>
   <ol class="steps" start="3">
-    <li>NetViz の画面のタブを再読み込み（<code>F5</code>）してから、<b>ターミナル3</b> で <code>java HttpGet localhost 40002 /hello</code></li>
+    <li>新しく開いた NetViz の画面のタブで（前のタブは閉じてよい）、<b>ターミナル3</b> で <code>java HttpGet localhost 40002 /hello</code></li>
   </ol>
   <p class="note"><b>こうなれば OK：</b> <code>STATUS=200</code> が返り、<b>隣の人のターミナル1</b> に <code>&gt; GET /hello HTTP/1.1</code> が出る（隣の人のサーバが答えた）。</p>
   <div class="stepcheck" data-step="c2"><span class="sl">C-2 隣の人のサーバを見た</span><button type="button" class="sdone">できた</button><button type="button" class="sstuck">ここで止まった</button><span class="scount" data-show="step-c2">できた <b>0</b>人 ／ 止まっている <b>0</b>人</span><span class="shint">状態が変わったら押し直す</span><span class="selapsed" data-first="c2">最初の1人が押してから <b>--分--秒</b>（まだ誰も押していません）</span><span class="msg"></span></div>
@@ -796,7 +796,7 @@ WHY=（出発点の HttpGet で /slow の BODYBYTES が 8 になった理由を1
     <tbody>
       <tr><td><code>javac</code> が赤い文字を出す</td><td>書き換えた行と資料を1文字ずつ比べる。とくに <code>;</code> と <code>(</code> <code>)</code> と大文字・小文字</td></tr>
       <tr><td><code>Address already in use</code></td><td>前に起動したものがまだ動いている。そのターミナルで <code>Ctrl</code> ＋ <code>C</code>。分からなければ <code>netstat -ano | findstr 4000</code> → <code>Stop-Process -Id &lt;いちばん右の数字&gt;</code></td></tr>
-      <tr><td>NetViz の画面（<code>localhost:40090</code>）が開かない</td><td>ターミナル2 で NetViz が動いているか。<code>http://</code> から全部打ったか</td></tr>
+      <tr><td>NetViz の画面（<code>localhost:40090</code>）が開かない</td><td>ターミナル2 で NetViz が動いているか。ブラウザが自動で開かなければ、アドレス欄に <code>http://</code> から全部打つ</td></tr>
       <tr><td>NetViz の画面に何も出てこない</td><td>クライアントのつなぎ先が <code>40001</code> になっている。<code>40002</code>（NetViz）につなぐ</td></tr>
       <tr><td>サーバが「起動していない?」のまま</td><td>ターミナル1 で <code>java -jar MiniWeb.jar 40001</code> が動いているか</td></tr>
       <tr><td><code>ChatClient</code> で空行を打っても返事が来ない</td><td>厳しいモード（<code>--strict</code>）で起動している。A-3 は <code>--strict</code> なしで起動する</td></tr>
