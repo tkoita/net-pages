@@ -82,21 +82,26 @@ h2::before{content:"";width:4px;height:18px;background:var(--accent);border-radi
   <h2>今週の資料</h2>
   <p class="note"><b>授業の前に一度、上から目を通しておいてください。</b>当日は資料を見ながら手を動かします。</p>
   <div class="docs">
-    <a class="doc now" href="第5回_学生用資料_ネットワーク応用.html">
-      <span class="tag">第5回　今週</span>
-      <div class="t">スレッド②　共有すると、数が合わなくなる</div>
-      <p class="d">全員で使う変数 <code>total</code> を足し、50本を同時につないで数えます。<b>わざと隙を作ると、エラーも出ずに数が合わなくなる</b>ところを見て、<code>AtomicInteger</code> で直します。毎回の課題はなく、かわりに中間レポートを始めます。</p>
-    </a>
-    <a class="doc now" href="中間レポート_課題資料_ネットワーク応用.html">
-      <span class="tag">中間レポート　締切 2026-11-30（月）23:59</span>
-      <div class="t">同時につながっても、壊れないサーバ</div>
-      <p class="d">課題1（数が合わなくなる理由を測って説明する）と課題2（チャットサーバを作って、壊して、直す）。<b>2つをまとめて ZIP 1つで、1回だけ</b> eclass に出します。</p>
+    <a class="doc now" href="第6回_学生用資料_ネットワーク応用.html">
+      <span class="tag">第6回　今週</span>
+      <div class="t">HTTP を手で話す　線の上を「見ながら」</div>
+      <p class="d">クライアントとサーバの間に<b>見張り役の NetViz</b> を置き、HTTP の行き来を画面で見ながら話します。<b>本文が分かれて届く</b>ところを見て、<code>readNBytes</code> でバイト数がそろうまで読むように直します。課題は <code>HttpGet.java</code>（3行を足す）と <code>観察メモ.txt</code>。</p>
     </a>
   </div>
 
   <h2>これまでの資料</h2>
   <p class="note">復習や課題のときに。</p>
   <div class="docs">
+    <a class="doc" href="第5回_学生用資料_ネットワーク応用.html">
+      <span class="tag">第5回</span>
+      <div class="t">スレッド②　共有すると、数が合わなくなる</div>
+      <p class="d">全員で使う変数 <code>total</code> を足し、50本を同時につないで数えます。<b>わざと隙を作ると、エラーも出ずに数が合わなくなる</b>ところを見て、<code>AtomicInteger</code> で直します。</p>
+    </a>
+    <a class="doc" href="中間レポート_課題資料_ネットワーク応用.html">
+      <span class="tag">中間レポート</span>
+      <div class="t">同時につながっても、壊れないサーバ</div>
+      <p class="d">課題1（数が合わなくなる理由を測って説明する）と課題2（チャットサーバを作って、壊して、直す）。</p>
+    </a>
     <a class="doc" href="第4回_学生用資料_ネットワーク応用.html">
       <span class="tag">第4回</span>
       <div class="t">スレッド①　待たせないサーバ</div>
@@ -122,6 +127,11 @@ h2::before{content:"";width:4px;height:18px;background:var(--accent);border-radi
   <h2>配布ファイルのダウンロード</h2>
   <p class="note"><b>まず zip を1つ落とせば、中に全部入っています。</b>Windows のエクスプローラーでそのまま開けます。<b>zip の中から直接は動かないので、作業するフォルダに展開してから</b>使ってください。</p>
   <div class="docs">
+    <a class="doc dl" href="dist/第6回_学生配布セット.zip">
+      <span class="tag">第6回　一式</span>
+      <div class="t">HTTP を手で話す（NetViz で見る） ― 配布ファイル一式</div>
+      <p class="d">授業資料・付録・<code>NetViz.java</code>（見張り役）・<code>MiniWeb.jar</code>（HTTP のサーバ）・<code>HttpGet.java</code>（今日の出発点）・<code>ChatClient.java</code>・<code>観察メモ.txt</code>・<code>check6.ps1</code> が入っています。デスクトップに置いて「すべて展開」すると、<code>第6回_学生配布セット</code> の中に <code>net06</code> ができます。<b>最初に「はじめに.txt」を読んでください。</b><span class="meta">ZIP 形式</span></p>
+    </a>
     <a class="doc dl" href="dist/第5回_学生配布セット.zip">
       <span class="tag">第5回　一式</span>
       <div class="t">スレッド②　共有状態と競合 ＋ 中間レポート ― 配布ファイル一式</div>
@@ -148,6 +158,24 @@ h2::before{content:"";width:4px;height:18px;background:var(--accent);border-radi
       <p class="d">授業資料・スライド・<code>EchoServer.jar</code>・採点スクリプト（<code>check.ps1</code>・<code>check.bat</code>・<code>check.sh</code>）が入っています。展開すると <code>net_kai01_haifu</code> というフォルダができます。<b>最初に「はじめに.txt」を読んでください。</b><span class="meta">ZIP 形式</span></p>
     </a>
   </div>
+
+  <p class="note sub"><b>第6回</b>　1つずつ落とす場合は、こちらから。</p>
+  <ul class="files">
+    <li><a href="第6回_学生用資料_ネットワーク応用.html">授業資料</a>
+        <span class="w">HTML。ブラウザで開く。途中の送る欄と「できた」ボタンは、インターネットにつながっているときに使えます</span></li>
+    <li><a href="dist/第6回/NetViz.java" download>NetViz.java</a>
+        <span class="w">見張り役。<code>javac</code> してから <code>java NetViz</code>、画面はブラウザで <code>http://localhost:40090</code></span></li>
+    <li><a href="dist/第6回/MiniWeb.jar" download>MiniWeb.jar</a>
+        <span class="w">HTTP のサーバ（<code>java -jar MiniWeb.jar 40001</code>）</span></li>
+    <li><a href="dist/第6回/HttpGet.java" download>HttpGet.java</a>
+        <span class="w">今日の出発点（★ B-2 と ★ 課題 ①② の目印）</span></li>
+    <li><a href="dist/第6回/ChatClient.java" download>ChatClient.java</a>
+        <span class="w">手で打って話すクライアント（第4回・第5回と同じもの）</span></li>
+    <li><a href="dist/第6回/観察メモ.txt" download>観察メモ.txt</a>
+        <span class="w">課題の問2で出すメモ（4行の型）</span></li>
+    <li><a href="dist/第6回/check6.ps1" download>check6.ps1</a>
+        <span class="w">課題の自己採点スクリプト。<code>HttpGet.java</code>・<code>MiniWeb.jar</code>・<code>観察メモ.txt</code> と同じフォルダに置きます</span></li>
+  </ul>
 
   <p class="note sub"><b>第5回・中間レポート</b>　1つずつ落とす場合は、こちらから。</p>
   <ul class="files">
