@@ -82,16 +82,21 @@ h2::before{content:"";width:4px;height:18px;background:var(--accent);border-radi
   <h2>今週の資料</h2>
   <p class="note"><b>授業の前に一度、上から目を通しておいてください。</b>当日は資料を見ながら手を動かします。</p>
   <div class="docs">
-    <a class="doc now" href="第6回_学生用資料_ネットワーク応用.html">
-      <span class="tag">第6回　今週</span>
-      <div class="t">HTTP を手で話す　線の上を「見ながら」</div>
-      <p class="d">クライアントとサーバの間に<b>見張り役の NetViz</b> を置き、HTTP の行き来を画面で見ながら話します。<b>本文が分かれて届く</b>ところを見て、<code>readNBytes</code> でバイト数がそろうまで読むように直します。課題は <code>HttpGet.java</code>（3行を足す）と <code>観察メモ.txt</code>。</p>
+    <a class="doc now" href="特別回_学生用資料_ネットワーク応用.html">
+      <span class="tag">特別回　今週</span>
+      <div class="t">ネットワークの弱いところ　攻めてみて、直す</div>
+      <p class="d">小さなサーバ3つを<b>自分で攻めてから直します</b>：黙る客で止まるサーバ（<code>setSoTimeout</code>）、<code>../</code> で外のファイルが読めるサーバ（<code>normalize</code>）、名乗るだけで入れるチャット（パスワードの確認）。直す前に <b>Copilot に弱いところを説明させ、自分の画面の結果で採点</b>します。課題は <code>ChatServer.java</code>（3回まちがえたら切る）と <code>観察メモ.txt</code>。</p>
     </a>
   </div>
 
   <h2>これまでの資料</h2>
   <p class="note">復習や課題のときに。</p>
   <div class="docs">
+    <a class="doc" href="第6回_学生用資料_ネットワーク応用.html">
+      <span class="tag">第6回</span>
+      <div class="t">HTTP を手で話す　線の上を「見ながら」</div>
+      <p class="d">クライアントとサーバの間に<b>見張り役の NetViz</b> を置き、HTTP の行き来を画面で見ながら話します。<b>本文が分かれて届く</b>ところを見て、<code>readNBytes</code> でバイト数がそろうまで読むように直します。課題は <code>HttpGet.java</code>（3行を足す）と <code>観察メモ.txt</code>。</p>
+    </a>
     <a class="doc" href="第5回_学生用資料_ネットワーク応用.html">
       <span class="tag">第5回</span>
       <div class="t">スレッド②　共有すると、数が合わなくなる</div>
@@ -132,6 +137,11 @@ h2::before{content:"";width:4px;height:18px;background:var(--accent);border-radi
   <h2>配布ファイルのダウンロード</h2>
   <p class="note"><b>まず zip を1つ落とせば、中に全部入っています。</b>Windows のエクスプローラーでそのまま開けます。<b>zip の中から直接は動かないので、作業するフォルダに展開してから</b>使ってください。</p>
   <div class="docs">
+    <a class="doc dl" href="dist/特別回_学生配布セット.zip">
+      <span class="tag">特別回　一式</span>
+      <div class="t">ネットワークの弱いところ（攻めてみて、直す） ― 配布ファイル一式</div>
+      <p class="d">授業資料・付録・<code>OneServer.java</code>・<code>FileServer.java</code>・<code>ChatServer.java</code>（3つとも今日の出発点）・<code>ChatClient.java</code>・<code>NetViz.java</code>・<code>public</code> フォルダ・<code>secret.txt</code>・<code>観察メモ.txt</code>・<code>check_sec.ps1</code> が入っています。デスクトップに置いて「すべて展開」すると、<code>特別回_学生配布セット</code> の中に <code>netsec</code> ができます。<b>最初に「はじめに.txt」を読んでください。</b><span class="meta">ZIP 形式</span></p>
+    </a>
     <a class="doc dl" href="dist/第6回_学生配布セット.zip">
       <span class="tag">第6回　一式</span>
       <div class="t">HTTP を手で話す（NetViz で見る） ― 配布ファイル一式</div>
@@ -163,6 +173,28 @@ h2::before{content:"";width:4px;height:18px;background:var(--accent);border-radi
       <p class="d">授業資料・スライド・<code>EchoServer.jar</code>・採点スクリプト（<code>check.ps1</code>・<code>check.bat</code>・<code>check.sh</code>）が入っています。展開すると <code>net_kai01_haifu</code> というフォルダができます。<b>最初に「はじめに.txt」を読んでください。</b><span class="meta">ZIP 形式</span></p>
     </a>
   </div>
+
+  <p class="note sub"><b>特別回</b>　1つずつ落とす場合は、こちらから。</p>
+  <ul class="files">
+    <li><a href="特別回_学生用資料_ネットワーク応用.html">授業資料</a>
+        <span class="w">HTML。ブラウザで開く。途中の送る欄と「できた」ボタンは、インターネットにつながっているときに使えます</span></li>
+    <li><a href="dist/特別回/OneServer.java" download>OneServer.java</a>
+        <span class="w">演習A：1人ずつ相手をするサーバ（目印 ★ A-2）</span></li>
+    <li><a href="dist/特別回/FileServer.java" download>FileServer.java</a>
+        <span class="w">演習B：<code>public</code> の中だけを見せる「つもり」のサーバ（目印 ★ B-2）。<code>public</code> フォルダは zip から</span></li>
+    <li><a href="dist/特別回/ChatServer.java" download>ChatServer.java</a>
+        <span class="w">演習C と課題：名前を名乗って入るチャット（目印 ★ C-2・★ 課題①②）</span></li>
+    <li><a href="dist/特別回/ChatClient.java" download>ChatClient.java</a>
+        <span class="w">手で打って話すクライアント（第4回〜第6回と同じもの）</span></li>
+    <li><a href="dist/特別回/NetViz.java" download>NetViz.java</a>
+        <span class="w">見張り役（第6回と同じもの）</span></li>
+    <li><a href="dist/特別回/secret.txt" download>secret.txt</a>
+        <span class="w">演習B で「見せていないはず」のファイル（中身はためし用）</span></li>
+    <li><a href="dist/特別回/観察メモ.txt" download>観察メモ.txt</a>
+        <span class="w">課題の問2で出すメモ（授業の中で書く）</span></li>
+    <li><a href="dist/特別回/check_sec.ps1" download>check_sec.ps1</a>
+        <span class="w">課題の自己採点スクリプト。3つの <code>.java</code> と同じフォルダに置きます</span></li>
+  </ul>
 
   <p class="note sub"><b>第6回</b>　1つずつ落とす場合は、こちらから。</p>
   <ul class="files">
