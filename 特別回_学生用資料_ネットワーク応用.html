@@ -1417,51 +1417,78 @@ WHY=（C-2 で直したのに、まだ安全とは言えない理由を1文で�
 })();
 </script>
 <script>/* ============================================================================
- * bgphoto.js — 資料の背景（灰色のところ）に、風景の写真を出す（2026-12-06、小板）
+ * bgphoto.js — 資料の背景（灰色のところ）に、明るい風景の写真を出す（2026-12-06 作成・2026-12-07 改訂、小板）
  * ----------------------------------------------------------------------------
- *  ・開くたびに12枚（写真10枚＋動く GIF 2枚）から1枚を選ぶ。前の回と同じ写真は選ばない（この PC の localStorage に最後の1枚を残す）
- *  ・写真は公開サイトの bg/ に置く（https://tkoita.github.io/net-pages/bg/）。zip の HTML から開いても、
- *    ネットにつながっていれば出る。読めないときは今までの灰色のまま
+ *  ・気分が明るくなる写真30枚（ひまわり・菜の花・チューリップ・桜・熱気球・虹・ラベンダー・海・青空など）から選ぶ
+ *  ・開いたときに1枚、そのあと15分ごとに別の1枚へゆっくり切り替える。前と同じ写真は選ばない
+ *    （この PC の localStorage に最後の1枚を残し、開き直しても同じ写真から始まらないようにする）
+ *  ・写真は Unsplash の配信（images.unsplash.com）から、画面の幅に合った大きさで読む。読めないときは今までの灰色のまま
  *  ・白い用紙の外側だけに出す。うすい白を重ねて、目立ちすぎないようにする。印刷には出ない
- *  ・フッターに「写真：撮影者 / Unsplash」を小さく出す（元のページへのリンク）
- *  ・URL の ?bg=0 で写真を出さない、?bg=3 で3枚目に決める（見た目の確認用）
+ *  ・フッターに「背景：撮影者 / Unsplash」を小さく出す（元のページへのリンク。切り替えると書き換える）
+ *  ・URL の ?bg=0 で写真を出さない、?bg=3 で3枚目に決める（切り替えない）、?bgmin=0.2 で切り替えの間隔を 0.2分にする（見た目の確認用）
  *  ・写真はすべて Unsplash License（無料・名前の表示は不要）。一覧は 共通/live/bg/README.md
  * ========================================================================== */
 (function () {
   'use strict';
-  var BASE = 'https://tkoita.github.io/net-pages/bg/';
+  var CDN = 'https://images.unsplash.com/photo-';
+  var EVERY_MIN = 15;
+  // [写真の番号, 撮影者, Unsplash のページの id, 景色]
   var LIST = [
-    ['bg01.jpg', 'Christopher Politano', '04gBRs76feg', '冬の湖と雪山（スイス・Klöntalersee）'],
-    ['bg02.jpg', 'Egor Komarov', 'crcEzWuIT28', '草原と霧の山'],
-    ['bg03.jpg', 'Jacob Padilla', 'JstpxGsjx9g', '霧のかかった深い森の山'],
-    ['bg04.jpg', 'Arturrro', 'x48QL8gNYZ8', '霧の森の小道（ポーランド）'],
-    ['bg05.jpg', 'Daniil Silantev', 'l9XWp3S9yuk', '朝焼けの山並み'],
-    ['bg06.jpg', 'Tristan Frank', 'qjfDfENa2BE', '霧の雪の森'],
-    ['bg07.jpg', 'Linda Xu', 'UGQpaq08Igw', '穏やかな浅瀬の海（オーストラリア）'],
-    ['bg08.jpg', 'Brooke Balentine', 'sjzLJZZjy7g', '夜明けの砂浜'],
-    ['bg09.jpg', 'Bradrey Nassel', '-t7g5Ow0_d4', '京都の紅葉と川'],
-    ['bg10.jpg', 'Magne Roed', '2FpKCll_A-s', '春の湖と丘'],
-    ['bg11.gif', 'Tristan Frank', 'qjfDfENa2BE', '雪の降る森（bg06 に雪を重ねた動く GIF）'],
-    ['bg12.gif', 'Bradrey Nassel', '-t7g5Ow0_d4', '紅葉の舞う京都（bg09 にもみじを重ねた動く GIF）']
+    ['1784712673780-142867e93784', 'Wolfgang Weiser', 'Wb2ME59xivE', '青空とひまわり畑'],
+    ['1627891374362-c6ca6c675cb3', 'Allyson Beaucourt', '8bEMXJ_NwF4', '日の差すひまわり畑'],
+    ['1783442472040-8af1e5228a72', 'Wojciech Wyszkowski', 'sjtY-X5RVw0', '青空と黄色い菜の花畑'],
+    ['1599652087006-e7318231a70f', 'Michael Obeysekera', 'ou8QcATVmh4', '白い雲と菜の花畑'],
+    ['1774479341808-def72e8236ac', 'Fred Amini', 'TzoWpI57mGw', '色とりどりのチューリップ畑'],
+    ['1619540778121-83b18d2c867d', 'Christiana Bohorquez', 'dx2xcwgn5ps', '赤いチューリップ畑'],
+    ['1629725593792-727bbe2255b2', 'Ken Shono', 'QdUvMdmbrRg', '丘に広がる花の帯'],
+    ['1678964335849-30d96ce65870', 'Wenhao Ruan', 'NB-y3no23Iw', '青空と桜の枝'],
+    ['1462524500090-89443873e2b4', 'Anders Jildén', 'O85h02qZ24w', '見上げた桜と日の光'],
+    ['1615045888740-fae1556c0e9e', 'Stefan K', '3dEejEXQZcg', '満開の桜と青空'],
+    ['1514923995763-768e52f5af87', 'Kyle Hinkson', 'xyXcGADvAwE', '青空にたくさんの熱気球'],
+    ['1497531551184-06b252e1bee1', 'Aaron Burden', 'h7wpIMY3O3E', '青空に浮かぶ熱気球'],
+    ['1507608869274-d3177c8bb4c7', 'ian dooley', 'DuBNA1QMpPA', '空いっぱいの熱気球'],
+    ['1593362831502-5c3ad1c05f57', 'Stainless Images', 'JzCf5Y3XmFU', '虹と緑の草原'],
+    ['1766833796799-a861104c7013', 'Hansjörg Rath', 'dMp-ozvn2iE', '虹と湖畔の赤い小屋'],
+    ['1600699260716-d5ed9a3f9efe', 'Dimitri Iakymuk', 'mCR10j_B6sM', '青空とラベンダー畑'],
+    ['1499002238440-d264edd596ec', 'Léonard Cotte', 'c1Jp-fo53U8', '夕日のラベンダー畑'],
+    ['1773201074266-5e923d725cad', 'Vivu Vietnam', 'vx5R9iWEunQ', '丘に並ぶカラフルな家'],
+    ['1596654907140-cac29b49fca4', 'Tjaard Krusch', '9qb1eRkgxc0', 'カラフルな家並み'],
+    ['1778295468457-34bd9f61456a', 'Declan Sun', 'EoPquBLBtnM', '日だまりの黄色い野の花'],
+    ['1780169875518-80d86c19f3ba', 'Krzysztof Płocha', 'i48EHn6ZY6Q', 'ポピーの咲く畑'],
+    ['1518717202715-9fa9d099f58a', 'Chris Barbalis', '-nYBR0LFTvQ', '青空と緑の丘'],
+    ['1678989400539-51724d43b9ac', 'Tatiana Reusche', '76AZ_C1lDgU', '白い雲と緑の草原'],
+    ['1780408452842-e0c4ba054e64', 'Georgi Kalaydzhiev', 'eVvu0PIDrJI', '緑の谷と雪山'],
+    ['1545579133-99bb5ab189bd', 'jcob nasyr', 'ppMxyOhPtd8', 'ヤシの木と白い砂浜'],
+    ['1775990694711-5b59dcdd9d88', 'Armand Mckenzie', 'a_-xp8Ju_b4', 'ターコイズの海と白い砂州'],
+    ['1623876355063-15d1d5e5b89b', 'Marty O’Neill', 'ELz250C4R6U', '白い砂浜と青い海'],
+    ['1608738201873-b041cfa51059', 'Elizabeth Biar', 'bE3su6FSNbs', '青い海とヨット'],
+    ['1748623865362-69cd120dc9f0', 'Nusrat Unissa', 'q9FdM2YMYXs', '日の光と湖'],
+    ['1535608577102-bb54e62fe045', 'Justin Cron', 'XRsk4uKgqJE', '青空と赤いカエデ']
   ];
   var q = (location.search.match(/[?&]bg=([^&]*)/) || [])[1];
   if (q === '0') return;
-  var KEY = 'bgphoto-last', last = -1, i;
-  try { last = parseInt(localStorage.getItem(KEY), 10); } catch (e) {}
-  if (q && /^\d+$/.test(q) && +q >= 1 && +q <= LIST.length) {
-    i = +q - 1;
-  } else {
-    i = Math.floor(Math.random() * (LIST.length - 1));
-    if (i >= last && last >= 0) i += 1;          // 前の回と同じ写真にしない
-    if (i >= LIST.length) i = 0;
+  var qm = parseFloat((location.search.match(/[?&]bgmin=([^&]*)/) || [])[1]);
+  if (qm > 0) EVERY_MIN = qm;
+  var fixed = !!(q && /^\d+$/.test(q) && +q >= 1 && +q <= LIST.length);
+  var KEY = 'bgphoto-last', cur = -1;
+  try { cur = parseInt(localStorage.getItem(KEY), 10); } catch (e) {}
+  if (!(cur >= 0 && cur < LIST.length)) cur = -1;
+
+  function nextIndex() {                       // 今の写真とは違う1枚を選ぶ
+    if (cur < 0) return Math.floor(Math.random() * LIST.length);
+    var i = Math.floor(Math.random() * (LIST.length - 1));
+    return i >= cur ? i + 1 : i;
   }
-  try { localStorage.setItem(KEY, String(i)); } catch (e) {}
-  var p = LIST[i];
+  function url(p) {                            // 画面の幅に合わせて 800〜2400px で読む
+    var w = Math.max(screen.width || 0, window.innerWidth || 0) * (window.devicePixelRatio || 1);
+    w = Math.min(2400, Math.max(800, Math.ceil(w / 400) * 400));
+    return CDN + p[0] + '?auto=format&fit=crop&w=' + w + '&q=70';
+  }
 
   var st = document.createElement('style');
   st.textContent =
     '.bgphoto{position:fixed;inset:0;z-index:-1;pointer-events:none;background-color:#dce2e9;background-size:cover;background-position:center;' +
-    'opacity:0;transition:opacity .8s ease;}' +
+    'opacity:0;transition:opacity 2s ease;}' +
     '.bgphoto.on{opacity:1;}' +
     '.bgphoto:after{content:"";position:absolute;inset:0;background:rgba(236,240,244,.28);}' +
     'html.has-bgphoto,html.has-bgphoto body{background-color:transparent!important;}' +
@@ -1472,31 +1499,52 @@ WHY=（C-2 で直したのに、まだ安全とは言えない理由を1文で�
     '@media print{.bgphoto{display:none!important;}html.has-bgphoto,html.has-bgphoto body{background:#fff!important;}}';
   document.head.appendChild(st);
 
-  var img = new Image();
-  img.onload = function () {
-    var d = document.createElement('div');
-    d.className = 'bgphoto';
-    d.setAttribute('aria-hidden', 'true');
-    d.style.backgroundImage = 'url("' + img.src + '")';
-    document.body.insertBefore(d, document.body.firstChild);
-    document.documentElement.classList.add('has-bgphoto');
-    requestAnimationFrame(function () { requestAnimationFrame(function () { d.classList.add('on'); }); });
-    credit();
-  };
-  img.src = BASE + p[0];
+  var layer = null;                            // いま見えている背景の層
+  function show(i) {
+    var p = LIST[i], img = new Image();
+    img.onload = function () {
+      cur = i;
+      try { localStorage.setItem(KEY, String(i)); } catch (e) {}
+      var d = document.createElement('div');
+      d.className = 'bgphoto';
+      d.setAttribute('aria-hidden', 'true');
+      d.style.backgroundImage = 'url("' + img.src + '")';
+      document.body.insertBefore(d, layer ? layer.nextSibling : document.body.firstChild);
+      document.documentElement.classList.add('has-bgphoto');
+      var old = layer; layer = d;
+      requestAnimationFrame(function () { requestAnimationFrame(function () { d.classList.add('on'); }); });
+      if (old) setTimeout(function () { if (old.parentNode) old.parentNode.removeChild(old); }, 2500);
+      credit(p);
+    };
+    img.src = url(p);
+  }
 
-  function credit() {
+  function credit(p) {
     var f = document.querySelector('footer.nislab-foot .nf-in');
-    if (!f || f.querySelector('.bgcredit')) return;
-    var sep = document.createElement('span'); sep.className = 'sep sep3'; sep.textContent = '｜';
-    var s = document.createElement('span'); s.className = 'bgcredit'; s.title = p[3];
-    s.appendChild(document.createTextNode('背景：'));
+    if (!f) return;
+    var s = f.querySelector('.bgcredit');
+    if (!s) {
+      var sep = document.createElement('span'); sep.className = 'sep sep3'; sep.textContent = '｜';
+      s = document.createElement('span'); s.className = 'bgcredit';
+      f.appendChild(sep); f.appendChild(s);
+    }
+    s.title = p[3];
+    s.textContent = '背景：';
     var a = document.createElement('a');
     a.href = 'https://unsplash.com/photos/' + p[2]; a.target = '_blank'; a.rel = 'noopener';
     a.textContent = p[1] + ' / Unsplash';
     s.appendChild(a);
-    f.appendChild(sep); f.appendChild(s);
   }
+
+  show(fixed ? +q - 1 : nextIndex());
+  if (fixed) return;
+  var due = Date.now() + EVERY_MIN * 60000;
+  function tick() {                            // 画面に出ているときだけ切り替える（隠れていた間の分は、戻ったときに1回だけ）
+    if (document.hidden) return;
+    if (Date.now() >= due) { due = Date.now() + EVERY_MIN * 60000; show(nextIndex()); }
+  }
+  setInterval(tick, Math.min(30000, EVERY_MIN * 60000 / 4));
+  document.addEventListener('visibilitychange', tick);
 })();
 </script><script>/* ============================================================================
  * xmas.js — 12月の資料に、クリスマスのキャラクターを1体ずつ出す（2026-12-06、小板）
