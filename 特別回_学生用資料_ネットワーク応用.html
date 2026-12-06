@@ -1417,6 +1417,88 @@ WHY=（C-2 で直したのに、まだ安全とは言えない理由を1文で�
 })();
 </script>
 <script>/* ============================================================================
+ * bgphoto.js — 資料の背景（灰色のところ）に、風景の写真を出す（2026-12-06、小板）
+ * ----------------------------------------------------------------------------
+ *  ・開くたびに12枚（写真10枚＋動く GIF 2枚）から1枚を選ぶ。前の回と同じ写真は選ばない（この PC の localStorage に最後の1枚を残す）
+ *  ・写真は公開サイトの bg/ に置く（https://tkoita.github.io/net-pages/bg/）。zip の HTML から開いても、
+ *    ネットにつながっていれば出る。読めないときは今までの灰色のまま
+ *  ・白い用紙の外側だけに出す。うすい白を重ねて、目立ちすぎないようにする。印刷には出ない
+ *  ・フッターに「写真：撮影者 / Unsplash」を小さく出す（元のページへのリンク）
+ *  ・URL の ?bg=0 で写真を出さない、?bg=3 で3枚目に決める（見た目の確認用）
+ *  ・写真はすべて Unsplash License（無料・名前の表示は不要）。一覧は 共通/live/bg/README.md
+ * ========================================================================== */
+(function () {
+  'use strict';
+  var BASE = 'https://tkoita.github.io/net-pages/bg/';
+  var LIST = [
+    ['bg01.jpg', 'Christopher Politano', '04gBRs76feg', '冬の湖と雪山（スイス・Klöntalersee）'],
+    ['bg02.jpg', 'Egor Komarov', 'crcEzWuIT28', '草原と霧の山'],
+    ['bg03.jpg', 'Jacob Padilla', 'JstpxGsjx9g', '霧のかかった深い森の山'],
+    ['bg04.jpg', 'Arturrro', 'x48QL8gNYZ8', '霧の森の小道（ポーランド）'],
+    ['bg05.jpg', 'Daniil Silantev', 'l9XWp3S9yuk', '朝焼けの山並み'],
+    ['bg06.jpg', 'Tristan Frank', 'qjfDfENa2BE', '霧の雪の森'],
+    ['bg07.jpg', 'Linda Xu', 'UGQpaq08Igw', '穏やかな浅瀬の海（オーストラリア）'],
+    ['bg08.jpg', 'Brooke Balentine', 'sjzLJZZjy7g', '夜明けの砂浜'],
+    ['bg09.jpg', 'Bradrey Nassel', '-t7g5Ow0_d4', '京都の紅葉と川'],
+    ['bg10.jpg', 'Magne Roed', '2FpKCll_A-s', '春の湖と丘'],
+    ['bg11.gif', 'Tristan Frank', 'qjfDfENa2BE', '雪の降る森（bg06 に雪を重ねた動く GIF）'],
+    ['bg12.gif', 'Bradrey Nassel', '-t7g5Ow0_d4', '紅葉の舞う京都（bg09 にもみじを重ねた動く GIF）']
+  ];
+  var q = (location.search.match(/[?&]bg=([^&]*)/) || [])[1];
+  if (q === '0') return;
+  var KEY = 'bgphoto-last', last = -1, i;
+  try { last = parseInt(localStorage.getItem(KEY), 10); } catch (e) {}
+  if (q && /^\d+$/.test(q) && +q >= 1 && +q <= LIST.length) {
+    i = +q - 1;
+  } else {
+    i = Math.floor(Math.random() * (LIST.length - 1));
+    if (i >= last && last >= 0) i += 1;          // 前の回と同じ写真にしない
+    if (i >= LIST.length) i = 0;
+  }
+  try { localStorage.setItem(KEY, String(i)); } catch (e) {}
+  var p = LIST[i];
+
+  var st = document.createElement('style');
+  st.textContent =
+    '.bgphoto{position:fixed;inset:0;z-index:-1;pointer-events:none;background-color:#dce2e9;background-size:cover;background-position:center;' +
+    'opacity:0;transition:opacity .8s ease;}' +
+    '.bgphoto.on{opacity:1;}' +
+    '.bgphoto:after{content:"";position:absolute;inset:0;background:rgba(236,240,244,.28);}' +
+    'html.has-bgphoto,html.has-bgphoto body{background-color:transparent!important;}' +
+    'html.has-bgphoto{background:#dce2e9;}' +
+    'footer.nislab-foot .bgcredit{font-weight:600;color:#7b8794;}' +
+    'footer.nislab-foot .bgcredit a{color:#7b8794;}' +
+    '@media (max-width:820px){footer.nislab-foot .bgcredit,footer.nislab-foot .sep3{display:none;}}' +
+    '@media print{.bgphoto{display:none!important;}html.has-bgphoto,html.has-bgphoto body{background:#fff!important;}}';
+  document.head.appendChild(st);
+
+  var img = new Image();
+  img.onload = function () {
+    var d = document.createElement('div');
+    d.className = 'bgphoto';
+    d.setAttribute('aria-hidden', 'true');
+    d.style.backgroundImage = 'url("' + img.src + '")';
+    document.body.insertBefore(d, document.body.firstChild);
+    document.documentElement.classList.add('has-bgphoto');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { d.classList.add('on'); }); });
+    credit();
+  };
+  img.src = BASE + p[0];
+
+  function credit() {
+    var f = document.querySelector('footer.nislab-foot .nf-in');
+    if (!f || f.querySelector('.bgcredit')) return;
+    var sep = document.createElement('span'); sep.className = 'sep sep3'; sep.textContent = '｜';
+    var s = document.createElement('span'); s.className = 'bgcredit'; s.title = p[3];
+    s.appendChild(document.createTextNode('背景：'));
+    var a = document.createElement('a');
+    a.href = 'https://unsplash.com/photos/' + p[2]; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = p[1] + ' / Unsplash';
+    s.appendChild(a);
+    f.appendChild(sep); f.appendChild(s);
+  }
+})();
+</script><script>/* ============================================================================
  * xmas.js — 12月の資料に、クリスマスのキャラクターを1体ずつ出す（2026-12-06、小板）
  * ----------------------------------------------------------------------------
  *  ・12月1日〜12月25日（見ている人のPCの日付）だけ動く。それ以外の日は何もしない
@@ -1428,6 +1510,7 @@ WHY=（C-2 で直したのに、まだ安全とは言えない理由を1文で�
  *  ・URL の ?xmas=0 で止める、?xmas=1 で12月以外でも出す（見た目の確認用）。?xmas=fast で間隔 2 秒
  *  ・絵はすべてこのファイルの中の SVG（オリジナル）。外のファイルは読まない
  *  入れ方：build_html.py で、このファイルの中身を script の要素にしてページの最後に置く
+ *  Syspro・Exp は inject_viewlog.py の add_xmas()（入口を入れるページに自動で入る）。吹き出しの一言は window.XMAS_SAY で科目ごとに変える
  * ========================================================================== */
 (function () {
   'use strict';
@@ -1485,7 +1568,7 @@ WHY=（C-2 で直したのに、まだ安全とは言えない理由を1文で�
       '<path d="M32 0 L34.4 5.6 L40.4 5.8 L35.6 9.4 L37.4 15.2 L32 11.8 L26.6 15.2 L28.4 9.4 L23.6 5.8 L29.6 5.6Z" fill="#f5c518"/>'
   };
   var NAMES = Object.keys(C);
-  var SAY = ['メリークリスマス！', 'ACK！', 'SYN…？', 'パケット届けに来たよ', 'ポート40001番はどこ？',
+  var SAY = (window.XMAS_SAY && window.XMAS_SAY.length) ? window.XMAS_SAY : ['メリークリスマス！', 'ACK！', 'SYN…？', 'パケット届けに来たよ', 'ポート40001番はどこ？',
     'その調子！', 'あと少し！', 'Connection refused…', 'ホッホー！', 'Ctrl＋S した？', '200 OK！'];
 
   /* ---------------------------------------------------------------- 見た目 */
