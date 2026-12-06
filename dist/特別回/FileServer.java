@@ -17,7 +17,7 @@ public class FileServer {
   static final Path BASE = Paths.get("public").toAbsolutePath().normalize();   // 見せてよいフォルダ
 
   public static void main(String[] args) throws IOException {
-    try (ServerSocket ss = new ServerSocket(40001)) {
+    try (ServerSocket ss = new ServerSocket(40001, 50, InetAddress.getLoopbackAddress())) {   // 自分のPCの中（127.0.0.1）からだけ受け付ける
       System.err.println("[FileServer] 40001 で待っています。見せるフォルダ: " + BASE);
       while (true) {
         Socket s = ss.accept();
