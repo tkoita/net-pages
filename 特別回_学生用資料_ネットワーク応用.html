@@ -1555,7 +1555,7 @@ WHY=（C-2 で直したのに、まだ安全とは言えない理由を1文で�
  *    ランダムに選び、画面を横切る。いなくなってから 15〜35 秒で次の1体
  *  ・クリックや文字の選択のじゃまをしない（pointer-events:none）。印刷には出ない
  *  ・「動きを減らす」設定の PC では出さない
- *  ・URL の ?xmas=0 で止める、?xmas=1 で12月以外でも出す（見た目の確認用）。?xmas=fast で間隔 2 秒
+ *  ・URL の ?xmas=0 で止める、?xmas=1 で12月以外でも出す（見た目の確認用）。?xmas=fast で間隔 2 秒、?xmas=rare で毎回レアの一言
  *  ・絵はすべてこのファイルの中の SVG（オリジナル）。外のファイルは読まない
  *  入れ方：build_html.py で、このファイルの中身を script の要素にしてページの最後に置く
  *  Syspro・Exp は inject_viewlog.py の add_xmas()（入口を入れるページに自動で入る）。吹き出しの一言は window.XMAS_SAY で科目ごとに変える
@@ -1616,8 +1616,12 @@ WHY=（C-2 で直したのに、まだ安全とは言えない理由を1文で�
       '<path d="M32 0 L34.4 5.6 L40.4 5.8 L35.6 9.4 L37.4 15.2 L32 11.8 L26.6 15.2 L28.4 9.4 L23.6 5.8 L29.6 5.6Z" fill="#f5c518"/>'
   };
   var NAMES = Object.keys(C);
-  var SAY = (window.XMAS_SAY && window.XMAS_SAY.length) ? window.XMAS_SAY : ['メリークリスマス！', 'ACK！', 'SYN…？', 'パケット届けに来たよ', 'ポート40001番はどこ？',
-    'その調子！', 'あと少し！', 'Connection refused…', 'ホッホー！', 'Ctrl＋S した？', '200 OK！'];
+  // 吹き出しの一言（2026-12-07、小板：資料の中身に沿った少しカジュアルなもの50個。うち5個はまれに出るレア）
+  // ここにあるのはネットワーク応用（特別回）の分。Syspro・Exp は window.XMAS_SAY・window.XMAS_RARE で科目ごとに変える
+  var SAY = (window.XMAS_SAY && window.XMAS_SAY.length) ? window.XMAS_SAY : ['メリークリスマス！', 'ホッホー！今日は攻めて直す日', '黙ったままの客、いない？', 'setSoTimeout、足した？', '5秒黙ったらサヨナラ〜', '../ で外に出ちゃダメ！', 'public の外は立入禁止', 'そのパス、正規化した？', 'NAME sensei…って本物？', '名乗るだけで先生はムリ！', 'パスワード、合ってる？', '線の上だと丸見えだよ', '平文はサンタにも読める', '試すのは自分のPCだけね', 'localhost の中で遊ぼう', 'ターミナル3枚、そろった？', 'どのターミナルで打った？', 'javac 通った？', 'Ctrl＋S してから javac！', 'Connection refused…', 'Address already in use…？', 'ポート番号、合ってる？', '来たものを信じすぎない！', '入口でちゃんと確かめよう', 'Copilot の説明、採点した？', 'AI の答えも疑ってみて', '★の目印、見つけた？', 'ここから〜ここまで、ね', 'Ctrl＋Shift＋K で1行消し', 'その調子！', 'あと少し！', '壊せた？じゃあ直そう', '直したらもう一度試そう', 'ACK！', 'SYN…？', '200 OK！', '403 Forbidden、いい響き', '404 Not Found…', 'secret.txt は見せないよ', '観察メモ、書いた？', '待たされる側の気持ち…', '1人に居座られると困るね', '守るのは書いた人だよ', 'アンケートも忘れずに', 'よいお年を〜（まだ早い？）'];
+  var RARE = (window.XMAS_SAY && window.XMAS_SAY.length) ? (window.XMAS_RARE || []) : ['今日のあなたはセキュリティの守護神', 'サンタも脆弱性診断してるらしい', 'トナカイのパスワードが rudolph…ダメ！', 'ポート25番からプレゼントが届いた', '見つけた人は、今日ずっとラッキー'];
+  var RARE_P = 0.05;   // レアの出る割合（20回に1回くらい）
+  if (q === 'rare') RARE_P = 1;   // ?xmas=rare で毎回レア（見た目の確認用）
 
   /* ---------------------------------------------------------------- 見た目 */
   var st = document.createElement('style');
@@ -1628,6 +1632,8 @@ WHY=（C-2 で直したのに、まだ安全とは言えない理由を1文で�
     '.xm-s{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);white-space:nowrap;background:#fff;border:2px solid #1f2933;' +
     'border-radius:12px;padding:3px 9px;font:800 12.5px/1.3 system-ui,sans-serif;color:#1f2933;opacity:0;box-shadow:0 2px 6px rgba(0,0,0,.12);}' +
     '.xm-s:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-5px;border:5px solid transparent;border-top-color:#1f2933;border-bottom:0;}' +
+    '.xm-s.xm-rare{background:linear-gradient(135deg,#fff6c8,#ffd76a);border-color:#b7791f;color:#7a4a00;box-shadow:0 0 10px rgba(245,197,24,.8);}' +
+    '.xm-s.xm-rare:after{border-top-color:#b7791f;}' +
     '@media print{.xm-w{display:none!important;}}';
   document.head.appendChild(st);
 
@@ -1741,7 +1747,9 @@ WHY=（C-2 で直したのに、まだ安全とは言えない理由を1文で�
     var w = document.createElement('div'); w.className = 'xm-w'; w.setAttribute('aria-hidden', 'true');
     var b = document.createElement('div'); b.className = 'xm-b';
     b.innerHTML = '<svg viewBox="0 0 64 72" xmlns="http://www.w3.org/2000/svg">' + C[name] + '</svg>';
-    var s = document.createElement('div'); s.className = 'xm-s'; s.textContent = pick(SAY);
+    var s = document.createElement('div'); s.className = 'xm-s';
+    if (RARE.length && Math.random() < RARE_P) { s.className += ' xm-rare'; s.textContent = '✨レア✨ ' + pick(RARE); }
+    else s.textContent = pick(SAY);
     w.appendChild(b); w.appendChild(s); document.body.appendChild(w);
 
     var total = 0; pts.forEach(function (p) { total += p.t; });
