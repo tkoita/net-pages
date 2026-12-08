@@ -1547,25 +1547,33 @@ WHY=（C-2 で直したのに、まだ安全とは言えない理由を1文で�
   document.addEventListener('visibilitychange', tick);
 })();
 </script><script>/* ============================================================================
- * xmas.js — 12月の資料に、クリスマスのキャラクターを1体ずつ出す（2026-12-06、小板）
+ * xmas.js — 12月の資料に、クリスマスのキャラクターを出す（2026-12-06、小板。2026-12-08 に作り直し）
  * ----------------------------------------------------------------------------
  *  ・12月1日〜12月25日（見ている人のPCの日付）だけ動く。それ以外の日は何もしない
- *  ・6体（サンタ・トナカイ・雪だるま・ジンジャーブレッド・ペンギン・ツリー）から1体、
- *    7通りの動き（歩く・はねる・すべって転ぶ・のぞく・ムーンウォーク・飛ぶ・踊る）から1つを
- *    ランダムに選び、画面を横切る。いなくなってから 15〜35 秒で次の1体
- *  ・クリックや文字の選択のじゃまをしない（pointer-events:none）。印刷には出ない
- *  ・「動きを減らす」設定の PC では出さない
- *  ・URL の ?xmas=0 で止める、?xmas=1 で12月以外でも出す（見た目の確認用）。?xmas=fast で間隔 2 秒、?xmas=rare で毎回レアの一言
+ *  ・ふだんのキャラクター（2026-12-08、小板「資料本文の邪魔とならないように」）：
+ *    資料の白い用紙（.sheet）の外の余白（左右の広いほう）の下のほうだけで動く。用紙の上には入らない。
+ *    6体（サンタ・トナカイ・雪だるま・ジンジャーブレッド・ペンギン・ツリー）から1体、6通りの小さな動き
+ *    （歩いてきょろきょろ・はねる・転ぶ・のぞく・ムーンウォーク・おどる）から1つ。いなくなってから 40〜90 秒で次の1体。
+ *    余白が 48px より狭い画面（スマホ・半分の幅のウィンドウ）では出さない。吹き出しも余白の中に収める
+ *  ・スーパースペシャル・プレミア（2026-12-08、小板「1回の授業に1人だけ」）：
+ *    授業中（同じ科目の資料を開いている人が「設定」の「プレミアの最少人数」以上いる間）に、記録シートの
+ *    Apps Script（共通/live/viewlog/Code.gs の act:'lucky'）が科目ごと・1日1人だけを抽選で選ぶ。選ばれた人の画面にだけ、
+ *    金色のそりが画面の上を飛び、紙吹雪と「プレミア」の札が出る（約12秒。クリックのじゃまはしない）。
+ *    選ばれた人はシート「プレミア」に残る。Code.gs が古いまま（act:'lucky' を知らない）なら何も起きない
+ *  ・クリックや文字の選択のじゃまをしない（pointer-events:none）。印刷には出ない。「動きを減らす」設定の PC では出さない
+ *  ・URL の ?xmas=0 で止める、?xmas=1 で12月以外でも出す。?xmas=fast で間隔 2 秒、?xmas=rare で毎回レアの一言、
+ *    ?xmas=premium で、抽選なしでこの画面にプレミアを出す（見た目の確認用。シートには残らない）
  *  ・絵はすべてこのファイルの中の SVG（オリジナル）。外のファイルは読まない
- *  入れ方：build_html.py で、このファイルの中身を script の要素にしてページの最後に置く
- *  Syspro・Exp は inject_viewlog.py の add_xmas()（入口を入れるページに自動で入る）。吹き出しの一言は window.XMAS_SAY で科目ごとに変える
+ *  入れ方：Net は各回の build_html.py の xmas_script()、Syspro・Exp は inject_viewlog.py の add_xmas()。
+ *  吹き出しの一言は window.XMAS_SAY・window.XMAS_RARE で科目ごとに変える
+ *  ★ このファイルに閉じタグの文字列を書かないこと（HTML に埋め込むと、そこで script が終わる）
  * ========================================================================== */
 (function () {
   'use strict';
   var q = (location.search.match(/[?&]xmas=([^&]*)/) || [])[1];
   if (q === '0') return;
   var d = new Date();
-  if (q !== '1' && q !== 'fast' && !(d.getMonth() === 11 && d.getDate() <= 25)) return;
+  if (!q && !(d.getMonth() === 11 && d.getDate() <= 25)) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches && !q) return;
   if (!document.body || !document.body.animate) return;
 
@@ -1626,153 +1634,263 @@ WHY=（C-2 で直したのに、まだ安全とは言えない理由を1文で�
   /* ---------------------------------------------------------------- 見た目 */
   var st = document.createElement('style');
   st.textContent =
-    '.xm-w{position:fixed;left:0;top:0;width:64px;height:72px;z-index:65;pointer-events:none;will-change:transform;}' +
+    '.xm-w{position:fixed;left:0;top:0;width:64px;height:72px;z-index:65;pointer-events:none;will-change:transform;transform-origin:0 0;}' +
     '.xm-b{width:64px;height:72px;transform-origin:50% 100%;will-change:transform;}' +
     '.xm-b svg{display:block;width:64px;height:72px;overflow:visible;}' +
-    '.xm-s{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);white-space:nowrap;background:#fff;border:2px solid #1f2933;' +
-    'border-radius:12px;padding:3px 9px;font:800 12.5px/1.3 system-ui,sans-serif;color:#1f2933;opacity:0;box-shadow:0 2px 6px rgba(0,0,0,.12);}' +
-    '.xm-s:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-5px;border:5px solid transparent;border-top-color:#1f2933;border-bottom:0;}' +
+    '.xm-s{position:fixed;left:0;top:0;z-index:65;pointer-events:none;box-sizing:border-box;background:#fff;border:2px solid #1f2933;' +
+    'border-radius:12px;padding:3px 9px;font:800 12px/1.35 system-ui,sans-serif;color:#1f2933;opacity:0;box-shadow:0 2px 6px rgba(0,0,0,.12);text-align:center;word-break:break-all;}' +
     '.xm-s.xm-rare{background:linear-gradient(135deg,#fff6c8,#ffd76a);border-color:#b7791f;color:#7a4a00;box-shadow:0 0 10px rgba(245,197,24,.8);}' +
-    '.xm-s.xm-rare:after{border-top-color:#b7791f;}' +
-    '@media print{.xm-w{display:none!important;}}';
+    /* プレミア */
+    '.xm-pw{position:fixed;left:0;top:0;width:210px;height:100px;z-index:86;pointer-events:none;will-change:transform;}' +
+    '.xm-pw svg{display:block;width:210px;height:100px;overflow:visible;filter:drop-shadow(0 0 10px rgba(255,214,90,.9));}' +
+    '.xm-sp{position:fixed;z-index:85;pointer-events:none;font-size:18px;line-height:1;color:#f5c518;text-shadow:0 0 6px #fff7c2;}' +
+    '.xm-cf{position:fixed;top:-20px;z-index:85;pointer-events:none;width:9px;height:14px;border-radius:2px;}' +
+    '.xm-ban{position:fixed;left:50%;top:84px;z-index:87;pointer-events:none;transform:translateX(-50%);max-width:92vw;box-sizing:border-box;' +
+    'padding:14px 26px 12px;border-radius:18px;text-align:center;font-family:system-ui,sans-serif;color:#5a3500;' +
+    'background:linear-gradient(135deg,#fffbe6 0%,#ffe08a 45%,#f5b700 100%);border:3px solid #b7791f;' +
+    'box-shadow:0 0 0 4px rgba(255,255,255,.7),0 0 34px rgba(245,183,0,.85),0 10px 30px rgba(0,0,0,.25);opacity:0;}' +
+    '.xm-ban b{display:block;font-size:24px;font-weight:900;letter-spacing:.04em;}' +
+    '.xm-ban span{display:block;margin-top:4px;font-size:14px;font-weight:700;}' +
+    '@media print{.xm-w,.xm-s,.xm-pw,.xm-sp,.xm-cf,.xm-ban{display:none!important;}}';
   document.head.appendChild(st);
 
-  /* ---------------------------------------------------------------- 動き
-   *  各動きは「点」の列を返す：{t: 前の点からのミリ秒, x, y(上へ+), r(度), sx(向き), sy(つぶれ), say(この点で吹き出し)}
-   *  x は画面の左端からの px。y は地面（フッターの上）からの高さ */
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 
-  function walkTo(p, x1, ms, step, opt) {   // よちよち歩き（左右にゆれて、少しはねる）
+  /* ---------------------------------------------------------------- 余白（白い用紙の外）を探す
+   *  {x0, x1: 余白の左右の端, outer: 画面の外の出入り口（x）, dir: 出入り口から余白の中へ向かう向き, k: 絵の大きさ, g: 足もとの y} */
+  function gutter() {
+    var W = document.documentElement.clientWidth, H = innerHeight;
+    var sh = null, all = document.querySelectorAll('.sheet, main, article');
+    for (var i = 0; i < all.length; i++) { var rr = all[i].getBoundingClientRect(); if (rr.width > 200 && rr.height > 0) { sh = rr; break; } }
+    var L = sh ? sh.left : 0, R = sh ? W - sh.right : 0, side = L >= R ? 'L' : 'R', g = side === 'L' ? L : R;
+    if (g < 48) return null;
+    var k = g >= 84 ? 1 : .6, cw = 64 * k;
+    var x0 = side === 'L' ? 4 : W - g + 4, x1 = side === 'L' ? g - 6 - cw : W - 6 - cw;
+    if (x1 < x0) x1 = x0;
+    // 足もと：フッターと、余白の下にある固定の部品（学籍番号の札・TA HELP! など）の上
+    var bottom = H, f = document.querySelector('footer.nislab-foot');
+    if (f) bottom = Math.min(bottom, f.getBoundingClientRect().top);
+    document.querySelectorAll('.vg-badge, .help, .breakbox').forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (!r.width || r.top < H * .5) return;
+      if (r.right > x0 && r.left < x1 + cw) bottom = Math.min(bottom, r.top);
+    });
+    return { x0: x0, x1: x1, cw: cw, outer: side === 'L' ? -cw - 10 : W + 10, dir: side === 'L' ? 1 : -1, k: k, g: bottom - 72 * k - 4, side: side, W: W };
+  }
+
+  /* ---------------------------------------------------------------- 動き（余白の中だけ）
+   *  点の列：{t: 前の点からのミリ秒, x, y(上へ+), r(度), sx(向き), sy(つぶれ), say(この点で吹き出し)} */
+  function walkTo(p, x1, ms, step, opt) {
     opt = opt || {}; var x0 = p[p.length - 1].x, n = Math.max(2, Math.round(ms / step));
     for (var i = 1; i <= n; i++) {
-      p.push({ t: ms / n, x: x0 + (x1 - x0) * i / n, y: (opt.hop || 3) * (i % 2), r: (i % 2 ? 1 : -1) * (opt.r || 7) * (opt.back ? -1 : 1),
+      p.push({ t: ms / n, x: x0 + (x1 - x0) * i / n, y: (opt.hop || 2) * (i % 2), r: (i % 2 ? 1 : -1) * (opt.r || 5),
         sx: opt.sx !== undefined ? opt.sx : (x1 >= x0 ? 1 : -1), sy: 1 });
     }
   }
   function hold(p, ms, extra) { var l = p[p.length - 1], o = { t: ms, x: l.x, y: l.y, r: 0, sx: l.sx, sy: 1 }; for (var k in extra) o[k] = extra[k]; p.push(o); }
+  function spot(G) { return G.x0 + Math.random() * (G.x1 - G.x0); }
+  function inOut(G, inner, ms) { return Math.max(500, Math.abs(inner - G.outer) * ms); }
 
   var MOVES = {
-    walk: function (W, dir) {   // 歩いて、止まってきょろきょろ、一言いって走り去る
-      var a = dir > 0 ? -80 : W + 80, b = dir > 0 ? W + 80 : -80, m = W * rnd(.3, .7);
-      var p = [{ t: 0, x: a, y: 0, r: 0, sx: dir, sy: 1 }];
-      walkTo(p, m, Math.abs(m - a) * 7, 260);
-      hold(p, 400); hold(p, 350, { sx: -dir }); hold(p, 350, { sx: dir }); hold(p, 1600, { say: 1 });
-      walkTo(p, b, Math.abs(b - m) * 3, 140, { r: 12, hop: 6 });
+    walk: function (G) {   // 余白に歩いてきて、きょろきょろ、一言いって帰る
+      var m = spot(G), p = [{ t: 0, x: G.outer, y: 0, r: 0, sx: G.dir, sy: 1 }];
+      walkTo(p, m, inOut(G, m, 9), 280);
+      hold(p, 500); hold(p, 400, { sx: -G.dir }); hold(p, 400, { sx: G.dir }); hold(p, 2600, { say: 1 });
+      walkTo(p, G.outer, inOut(G, m, 7), 260, { sx: -G.dir });
       return p;
     },
-    hop: function (W, dir) {    // ぴょんぴょん（着地でつぶれる）
-      var a = dir > 0 ? -80 : W + 80, b = dir > 0 ? W + 80 : -80, n = Math.max(5, Math.round(W / 140));
-      var p = [{ t: 0, x: a, y: 0, r: 0, sx: dir, sy: 1 }];
-      for (var i = 1; i <= n; i++) {
-        var x = a + (b - a) * i / n, xm = a + (b - a) * (i - .5) / n;
-        p.push({ t: 120, x: p[p.length - 1].x, y: 0, r: 0, sx: dir, sy: .78 });
-        p.push({ t: 380, x: xm, y: rnd(60, 130), r: dir * -10, sx: dir, sy: 1.08 });
-        p.push({ t: 380, x: x, y: 0, r: 0, sx: dir, sy: .82 });
-        if (i === Math.round(n / 2)) hold(p, 1500, { say: 1 });
+    hop: function (G) {    // ぴょんぴょん来て、その場で3回はねる
+      var m = spot(G), p = [{ t: 0, x: G.outer, y: 0, r: 0, sx: G.dir, sy: 1 }];
+      walkTo(p, m, inOut(G, m, 7), 220, { hop: 6 });
+      for (var i = 0; i < 3; i++) {
+        p.push({ t: 140, x: m, y: 0, r: 0, sx: G.dir, sy: .82 });
+        p.push({ t: 320, x: m, y: 26, r: 0, sx: G.dir, sy: 1.05 });
+        p.push({ t: 320, x: m, y: 0, r: 0, sx: G.dir, sy: .86 });
       }
+      hold(p, 2600, { say: 1 });
+      walkTo(p, G.outer, inOut(G, m, 6), 220, { hop: 6, sx: -G.dir });
       return p;
     },
-    slip: function (W, dir) {   // 歩いていて、すべって転ぶ → 起き上がって続ける
-      var a = dir > 0 ? -80 : W + 80, b = dir > 0 ? W + 80 : -80, m = W * rnd(.35, .65);
-      var p = [{ t: 0, x: a, y: 0, r: 0, sx: dir, sy: 1 }];
-      walkTo(p, m, Math.abs(m - a) * 6, 240);
-      p.push({ t: 250, x: m + dir * 30, y: 25, r: dir * -40, sx: dir, sy: 1 });
-      p.push({ t: 250, x: m + dir * 60, y: 0, r: dir * -90, sx: dir, sy: 1 });
-      hold(p, 900, { r: dir * -90 });
-      p.push({ t: 150, x: m + dir * 60, y: 4, r: dir * -84, sx: dir, sy: 1 });
-      p.push({ t: 150, x: m + dir * 60, y: 0, r: dir * -90, sx: dir, sy: 1 });
-      p.push({ t: 500, x: m + dir * 60, y: 0, r: 0, sx: dir, sy: 1 });
-      hold(p, 1500, { say: 1 });
-      walkTo(p, b, Math.abs(b - m) * 6, 240);
+    slip: function (G) {   // 歩いてきて、すべって転ぶ → 起き上がる
+      var m = spot(G), p = [{ t: 0, x: G.outer, y: 0, r: 0, sx: G.dir, sy: 1 }];
+      walkTo(p, m, inOut(G, m, 8), 260);
+      p.push({ t: 260, x: m, y: 10, r: G.dir * -40, sx: G.dir, sy: 1 });
+      p.push({ t: 260, x: m, y: 0, r: G.dir * -90, sx: G.dir, sy: 1 });
+      hold(p, 900, { r: G.dir * -90 });
+      p.push({ t: 500, x: m, y: 0, r: 0, sx: G.dir, sy: 1 });
+      hold(p, 2600, { say: 1 });
+      walkTo(p, G.outer, inOut(G, m, 7), 260, { sx: -G.dir });
       return p;
     },
-    peek: function (W, dir) {   // 画面の端から顔だけ出して、引っこむ（2回）
-      var out = dir > 0 ? -70 : W + 70, inn = dir > 0 ? -18 : W - 46, sx = dir;
-      var p = [{ t: 0, x: out, y: 0, r: 0, sx: sx, sy: 1 }];
-      p.push({ t: 700, x: inn, y: 0, r: dir * 18, sx: sx, sy: 1 }); hold(p, 1200, { r: dir * 18 });
-      p.push({ t: 300, x: out, y: 0, r: 0, sx: sx, sy: 1 }); hold(p, 900, { x: out });
-      p.push({ t: 400, x: inn + dir * 14, y: 0, r: dir * 8, sx: sx, sy: 1 }); hold(p, 1800, { r: dir * 8, say: 1 });
-      p.push({ t: 220, x: inn + dir * 14, y: 22, r: 0, sx: sx, sy: 1 });
-      p.push({ t: 220, x: inn + dir * 14, y: 0, r: 0, sx: sx, sy: .85 });
-      p.push({ t: 500, x: out, y: 0, r: 0, sx: -sx, sy: 1 });
+    peek: function (G) {   // 画面の端から顔だけ出して、一言いって引っこむ
+      var inn = G.outer + G.dir * G.cw * .7, p = [{ t: 0, x: G.outer, y: 0, r: 0, sx: G.dir, sy: 1 }];
+      p.push({ t: 700, x: inn, y: 0, r: G.dir * 12, sx: G.dir, sy: 1 }); hold(p, 1200, { r: G.dir * 12 });
+      p.push({ t: 300, x: G.outer, y: 0, r: 0, sx: G.dir, sy: 1 }); hold(p, 900);
+      p.push({ t: 400, x: inn + G.dir * 8, y: 0, r: G.dir * 6, sx: G.dir, sy: 1 }); hold(p, 2800, { r: G.dir * 6, say: 1 });
+      p.push({ t: 500, x: G.outer, y: 0, r: 0, sx: G.dir, sy: 1 });
       return p;
     },
-    moon: function (W, dir) {   // ムーンウォーク（顔は逆、体は進む）
-      var a = dir > 0 ? -80 : W + 80, b = dir > 0 ? W + 80 : -80, m = W * rnd(.4, .6);
-      var p = [{ t: 0, x: a, y: 0, r: 0, sx: -dir, sy: 1 }];
-      walkTo(p, m, Math.abs(m - a) * 9, 330, { sx: -dir, r: 4, hop: 1, back: 1 });
-      hold(p, 300, { sx: dir }); p.push({ t: 600, x: m, y: 0, r: 360 * dir, sx: dir, sy: 1 }); hold(p, 1500, { r: 360 * dir, say: 1 });
-      p.push({ t: 1, x: m, y: 0, r: 0, sx: -dir, sy: 1 });
-      walkTo(p, b, Math.abs(b - m) * 9, 330, { sx: -dir, r: 4, hop: 1, back: 1 });
+    moon: function (G) {   // ムーンウォーク（顔は外、体は余白の中へ）
+      var m = spot(G), p = [{ t: 0, x: G.outer, y: 0, r: 0, sx: -G.dir, sy: 1 }];
+      walkTo(p, m, inOut(G, m, 11), 340, { sx: -G.dir, r: 3, hop: 1 });
+      hold(p, 400, { sx: G.dir }); hold(p, 2600, { say: 1 });
+      walkTo(p, G.outer, inOut(G, m, 8), 300);
       return p;
     },
-    fly: function (W, dir, H) { // 風船もないのに、ふわふわ飛んでいく
-      var a = dir > 0 ? -80 : W + 80, b = dir > 0 ? W + 80 : -80, base = H * rnd(.35, .6), n = 24;
-      var p = [{ t: 0, x: a, y: base, r: 0, sx: dir, sy: 1 }];
-      for (var i = 1; i <= n; i++) {
-        p.push({ t: 420, x: a + (b - a) * i / n, y: base + Math.sin(i * .9) * 40, r: Math.cos(i * .9) * 14 * dir, sx: dir, sy: 1, say: i === 9 ? 1 : 0, sayEnd: i === 13 ? 1 : 0 });
-      }
-      return p;
-    },
-    dance: function (W, dir) {  // まん中まで来て、くるくる回って、おじぎ
-      var a = dir > 0 ? -80 : W + 80, b = dir > 0 ? W + 80 : -80, m = W * rnd(.35, .65);
-      var p = [{ t: 0, x: a, y: 0, r: 0, sx: dir, sy: 1 }];
-      walkTo(p, m, Math.abs(m - a) * 5, 220);
-      for (var k = 0; k < 4; k++) { p.push({ t: 260, x: m, y: 16, r: 0, sx: -p[p.length - 1].sx, sy: 1.05 }); p.push({ t: 260, x: m, y: 0, r: 0, sx: p[p.length - 1].sx, sy: .88 }); }
-      p.push({ t: 700, x: m, y: 30, r: 720, sx: dir, sy: 1 });
-      p.push({ t: 200, x: m, y: 0, r: 720, sx: dir, sy: .85 });
-      p.push({ t: 500, x: m, y: 0, r: 720 + dir * 35, sx: dir, sy: 1 }); hold(p, 1400, { r: 720 + dir * 35, say: 1 });
-      p.push({ t: 400, x: m, y: 0, r: 720, sx: dir, sy: 1 });
-      walkTo(p, b, Math.abs(b - m) * 4, 200, { r: 10, hop: 5 });
+    dance: function (G) {  // 来て、左右にステップしておじぎ
+      var m = spot(G), p = [{ t: 0, x: G.outer, y: 0, r: 0, sx: G.dir, sy: 1 }];
+      walkTo(p, m, inOut(G, m, 7), 240);
+      for (var k = 0; k < 4; k++) { p.push({ t: 260, x: m, y: 10, r: 0, sx: -p[p.length - 1].sx, sy: 1.04 }); p.push({ t: 260, x: m, y: 0, r: 0, sx: p[p.length - 1].sx, sy: .9 }); }
+      p.push({ t: 400, x: m, y: 0, r: G.dir * 30, sx: G.dir, sy: 1 }); hold(p, 2600, { r: G.dir * 30, say: 1 });
+      p.push({ t: 300, x: m, y: 0, r: 0, sx: G.dir, sy: 1 });
+      walkTo(p, G.outer, inOut(G, m, 6), 220, { sx: -G.dir });
       return p;
     }
   };
   var MOVE_NAMES = Object.keys(MOVES);
 
-  /* ---------------------------------------------------------------- 1体を走らせる */
-  function ground() {   // 地面の高さ（フッターの上）
-    var f = document.querySelector('footer.nislab-foot');
-    return innerHeight - (f ? f.offsetHeight : 0) - 72 - 4;
-  }
-  var last = '';
+  /* ---------------------------------------------------------------- ふだんの1体 */
+  var last = '', busy = false;
+  function next() { setTimeout(run, q === 'fast' ? 2000 : rnd(40000, 90000)); }
   function run() {
-    if (document.hidden) { setTimeout(run, 3000); return; }
-    var W = document.documentElement.clientWidth, name, mv;
+    if (document.hidden || busy) { setTimeout(run, 5000); return; }
+    var G = gutter();
+    if (!G) { setTimeout(run, 20000); return; }   // 余白がない画面では出さない（幅が変わったら、また出る）
+    var name, mv = pick(MOVE_NAMES);
     do { name = pick(NAMES); } while (NAMES.length > 1 && name === last);
-    last = name; mv = pick(MOVE_NAMES);
-    var dir = Math.random() < .5 ? 1 : -1, G = ground();
-    var pts = MOVES[mv](W, dir, G);
+    last = name;
+    var pts = MOVES[mv](G);
 
     var w = document.createElement('div'); w.className = 'xm-w'; w.setAttribute('aria-hidden', 'true');
     var b = document.createElement('div'); b.className = 'xm-b';
     b.innerHTML = '<svg viewBox="0 0 64 72" xmlns="http://www.w3.org/2000/svg">' + C[name] + '</svg>';
-    var s = document.createElement('div'); s.className = 'xm-s';
+    w.appendChild(b); document.body.appendChild(w);
+    var s = document.createElement('div'); s.className = 'xm-s'; s.setAttribute('aria-hidden', 'true');
     if (RARE.length && Math.random() < RARE_P) { s.className += ' xm-rare'; s.textContent = '✨レア✨ ' + pick(RARE); }
     else s.textContent = pick(SAY);
-    w.appendChild(b); w.appendChild(s); document.body.appendChild(w);
+    document.body.appendChild(s);
 
     var total = 0; pts.forEach(function (p) { total += p.t; });
-    var acc = 0, kw = [], kb = [], offs = [], sayAt = -1, sayTo = -1;
+    var acc = 0, kw = [], kb = [], offs = [], sayAt = -1;
     pts.forEach(function (p, i) {
       acc += p.t; var off = total ? acc / total : 0; offs.push(off);
-      kw.push({ offset: off, transform: 'translate(' + p.x.toFixed(1) + 'px,' + (G - p.y).toFixed(1) + 'px)' });
+      kw.push({ offset: off, transform: 'translate(' + p.x.toFixed(1) + 'px,' + (G.g - p.y * G.k).toFixed(1) + 'px) scale(' + G.k + ')' });
       kb.push({ offset: off, transform: 'scaleX(' + p.sx + ') rotate(' + (p.r || 0) * p.sx + 'deg) scaleY(' + (p.sy || 1) + ')' });
       if (p.say && sayAt < 0 && i > 0) sayAt = i;
-      if (p.sayEnd && sayTo < 0) sayTo = i;
     });
-    // 吹き出しは、say の付いた点の「手前の点から、その点（sayEnd があればそこ）まで」だけ出す
+    // 吹き出し：余白の中、キャラクターの頭の上。幅は余白に収める
     var ks = [{ offset: 0, opacity: 0 }, { offset: 1, opacity: 0 }];
-    if (sayAt > 0) {
-      var o0 = offs[sayAt - 1], o1 = offs[sayTo > sayAt ? sayTo : sayAt], e = Math.min(.01, (o1 - o0) / 6);
+    var gw = (G.x1 + G.cw) - G.x0;
+    if (sayAt > 0 && gw >= 110) {   // 余白が狭いときは、吹き出しを出さない
+      var sp = pts[sayAt];
+      s.style.maxWidth = Math.max(60, Math.min(220, gw)) + 'px';
+      var bw = Math.min(s.offsetWidth, Math.max(60, Math.min(220, gw))), bh = s.offsetHeight;
+      var cx = sp.x + G.cw / 2, left = Math.max(G.x0, Math.min(cx - bw / 2, G.x1 + G.cw - bw));
+      if (G.side === 'L') left = Math.max(2, left); else left = Math.min(G.W - bw - 2, left);
+      s.style.transform = 'translate(' + left.toFixed(0) + 'px,' + (G.g - bh - 8).toFixed(0) + 'px)';
+      var o0 = offs[sayAt - 1], o1 = offs[sayAt], e = Math.min(.01, (o1 - o0) / 6);
       ks = [{ offset: 0, opacity: 0 }, { offset: o0, opacity: 0 }, { offset: o0 + e, opacity: 1 },
         { offset: o1 - e, opacity: 1 }, { offset: o1, opacity: 0 }, { offset: 1, opacity: 0 }];
     }
     var opt = { duration: total, easing: 'linear', fill: 'forwards' };
     var an = w.animate(kw, opt); b.animate(kb, opt); s.animate(ks, opt);
-    an.onfinish = function () { w.remove(); setTimeout(run, q === 'fast' ? 2000 : rnd(15000, 35000)); };
+    an.onfinish = function () { w.remove(); s.remove(); next(); };
   }
-  function start() { setTimeout(run, q ? 800 : rnd(4000, 10000)); }
+
+  /* ---------------------------------------------------------------- スーパースペシャル・プレミア */
+  // 金色のサンタのそりと、光るトナカイ（オリジナル。210×100）
+  var PREMIUM = '<defs><linearGradient id="xmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#f5c518"/><stop offset="1" stop-color="#b7791f"/></linearGradient></defs>' +
+    // トナカイ（先頭）
+    '<g transform="translate(138 18)"><path d="M10 4 L6 -8 M6 -3 L0 -6 M14 4 L18 -8 M18 -3 L24 -6" stroke="#b7791f" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+    '<ellipse cx="30" cy="40" rx="24" ry="13" fill="#a0632f"/><rect x="12" y="48" width="6" height="16" rx="3" fill="#7a4a24" transform="rotate(25 15 48)"/><rect x="40" y="48" width="6" height="16" rx="3" fill="#7a4a24" transform="rotate(-25 43 48)"/>' +
+    '<circle cx="12" cy="20" r="12" fill="#a0632f"/><ellipse cx="6" cy="26" rx="7" ry="5" fill="#e8c9a0"/>' + EYE(10, 17) + EYE(17, 17) +
+    '<circle cx="0" cy="25" r="5" fill="#ff2d55"/><circle cx="0" cy="25" r="9" fill="#ff2d55" opacity=".25"/>' +
+    '<path d="M24 30 Q30 34 36 30" stroke="url(#xmg)" stroke-width="4" fill="none"/><circle cx="30" cy="34" r="3" fill="url(#xmg)"/></g>' +
+    // 手綱
+    '<path d="M60 52 Q110 40 160 50" stroke="#b7791f" stroke-width="2" fill="none"/>' +
+    // そり
+    '<path d="M6 82 Q4 96 20 96 L96 96 Q108 96 112 86" stroke="url(#xmg)" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+    '<path d="M14 52 L96 52 Q104 52 102 62 L96 84 L22 84 Q12 84 12 74Z" fill="#d92b2b" stroke="url(#xmg)" stroke-width="4"/>' +
+    '<path d="M24 64 Q40 58 56 64 Q72 70 88 64" stroke="url(#xmg)" stroke-width="3" fill="none"/>' +
+    // 金のサンタ
+    '<circle cx="52" cy="34" r="13" fill="#ffd9b8"/><path d="M38 35 Q52 60 66 35 Q60 42 52 42 Q44 42 38 35Z" fill="#fff"/>' + EYE(47, 32) + EYE(57, 32) + CHEEK(43, 38) + CHEEK(61, 38) +
+    '<path d="M38 26 Q50 4 70 14 L66 25Z" fill="url(#xmg)"/><rect x="37" y="23" width="30" height="6" rx="3" fill="#fff"/>' +
+    '<path d="M44 14 L47 6 L52 12 L57 4 L60 12 L65 7 L66 16Z" fill="url(#xmg)" stroke="#b7791f" stroke-width="1"/>' +
+    // プレゼントの袋
+    '<circle cx="24" cy="44" r="12" fill="#22a45a"/><path d="M18 34 Q24 28 30 34" stroke="url(#xmg)" stroke-width="3" fill="none"/>';
+  var CF = ['#f5c518', '#d92b2b', '#22a45a', '#1668B5', '#ffffff', '#f97316', '#e879f9'];
+
+  var premiumShown = false;
+  function premium() {
+    if (premiumShown) return; premiumShown = true; busy = true;
+    var W = document.documentElement.clientWidth, H = innerHeight, dir = Math.random() < .5 ? 1 : -1;
+    var a = dir > 0 ? -230 : W + 20, bx = dir > 0 ? W + 20 : -230, top = Math.max(70, H * .12), dur = 7000;
+    // そりが、きらきらを残して画面の上のほうを横切る
+    var w = document.createElement('div'); w.className = 'xm-pw'; w.setAttribute('aria-hidden', 'true');
+    w.innerHTML = '<svg viewBox="0 0 210 100" xmlns="http://www.w3.org/2000/svg"><g transform="' + (dir < 0 ? 'translate(210 0) scale(-1 1)' : '') + '">' + PREMIUM + '</g></svg>';
+    document.body.appendChild(w);
+    var kf = [], n = 30;
+    for (var i = 0; i <= n; i++) kf.push({ offset: i / n, transform: 'translate(' + (a + (bx - a) * i / n).toFixed(0) + 'px,' + (top + Math.sin(i / n * Math.PI * 3) * 34).toFixed(0) + 'px) rotate(' + (Math.cos(i / n * Math.PI * 3) * -6 * dir).toFixed(1) + 'deg)' });
+    w.animate(kf, { duration: dur, easing: 'linear', fill: 'forwards' }).onfinish = function () { w.remove(); };
+    var t0 = performance.now();
+    (function sparkle() {
+      var el = performance.now() - t0; if (el > dur) return;
+      var f = el / dur, x = a + (bx - a) * f + (dir > 0 ? 10 : 190), y = top + Math.sin(f * Math.PI * 3) * 34 + 80;
+      var sp = document.createElement('div'); sp.className = 'xm-sp'; sp.setAttribute('aria-hidden', 'true'); sp.textContent = pick(['✦', '✧', '★', '❄']);
+      sp.style.left = x + rnd(-10, 10) + 'px'; sp.style.top = y + rnd(-14, 14) + 'px'; document.body.appendChild(sp);
+      sp.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'translateY(40px) scale(.3) rotate(90deg)' }], { duration: 1400, easing: 'ease-out', fill: 'forwards' }).onfinish = function () { sp.remove(); };
+      setTimeout(sparkle, 70);
+    })();
+    // 札と紙吹雪
+    setTimeout(function () {
+      var ban = document.createElement('div'); ban.className = 'xm-ban'; ban.setAttribute('role', 'status');
+      ban.innerHTML = '<b>✨ スーパースペシャル・プレミア ✨</b><span>今日の授業で、この画面のあなた1人だけに出ました。おめでとう！</span>';
+      document.body.appendChild(ban);
+      ban.animate([{ opacity: 0, transform: 'translateX(-50%) scale(.6)' }, { opacity: 1, transform: 'translateX(-50%) scale(1.06)', offset: .06 },
+        { opacity: 1, transform: 'translateX(-50%) scale(1)', offset: .1 }, { opacity: 1, transform: 'translateX(-50%) scale(1)', offset: .9 },
+        { opacity: 0, transform: 'translateX(-50%) scale(.9)' }], { duration: 9000, fill: 'forwards' }).onfinish = function () { ban.remove(); busy = false; };
+      for (var j = 0; j < 140; j++) (function (j) {
+        var c = document.createElement('div'); c.className = 'xm-cf'; c.setAttribute('aria-hidden', 'true');
+        c.style.left = rnd(0, W) + 'px'; c.style.background = pick(CF); if (Math.random() < .3) c.style.borderRadius = '50%';
+        document.body.appendChild(c);
+        var dx = rnd(-120, 120), rot = rnd(-720, 720);
+        c.animate([{ transform: 'translate(0,0) rotate(0deg)', opacity: 1 }, { transform: 'translate(' + dx + 'px,' + (H + 40) + 'px) rotate(' + rot + 'deg)', opacity: .9 }],
+          { duration: rnd(2600, 4800), delay: rnd(0, 1600), easing: 'cubic-bezier(.25,.6,.5,1)', fill: 'forwards' }).onfinish = function () { c.remove(); };
+      })(j);
+    }, 2600);
+  }
+
+  // 抽選：記録シートの Apps Script に、ときどき「当たり？」と聞く。科目ごと・1日1人だけ当たる（決めるのはサーバ）
+  function lottery() {
+    var V = window.VIEWLOG || {}, course = V.course || '', url = V.url || '';
+    if (!url || !course) return;
+    var today = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), done = 'xmas-premium-' + course + '-' + today;
+    function ls(v) { try { if (v === undefined) return localStorage.getItem(done); localStorage.setItem(done, v); } catch (e) { return null; } }
+    if (ls()) return;
+    var t0 = Date.now();
+    function ask() {
+      if (Date.now() - t0 > 150 * 60000) return;   // 開いてから2時間半で聞くのをやめる
+      var sid = ''; try { sid = localStorage.getItem('viewlog-sid-' + course) || ''; } catch (e) {}
+      if (document.hidden || !sid) { setTimeout(ask, 60000); return; }
+      fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ act: 'lucky', course: course, page: V.page || document.title, sid: sid }) })
+        .then(function (r) { return r.json(); })
+        .then(function (r) {
+          if (!r || !r.ok || r.off) return;                       // 古い Code.gs・名簿にない・記録を止めている → 何もしない
+          if (r.premium) { ls('1'); premium(); return; }
+          if (r.done) { ls('0'); return; }                         // 今日はもう誰かに出た
+          setTimeout(ask, rnd(60000, 120000));
+        })
+        .catch(function () { setTimeout(ask, rnd(120000, 240000)); });
+    }
+    setTimeout(ask, rnd(60000, 120000));
+  }
+
+  function start() {
+    setTimeout(run, q ? 800 : rnd(10000, 20000));
+    if (q === 'premium') setTimeout(premium, 1500); else lottery();
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
