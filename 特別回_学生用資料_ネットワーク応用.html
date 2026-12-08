@@ -1561,6 +1561,9 @@ WHY=（C-2 で直したのに、まだ安全とは言えない理由を1文で�
  *    金色のそりが画面の上を飛び、紙吹雪と「プレミア」の札が出る（約12秒。クリックのじゃまはしない）。
  *    選ばれた人はシート「プレミア」に残る。Code.gs が古いまま（act:'lucky' を知らない）なら何も起きない
  *  ・クリックや文字の選択のじゃまをしない（pointer-events:none）。印刷には出ない。「動きを減らす」設定の PC では出さない
+ *  ・表示のオン／オフ（2026-12-09、小板）：画面左下の学籍番号の札のすぐ上に「マスコット」のスイッチ。オフにすると、
+ *    キャラクター・吹き出し・プレミアを出さない（プレミアの抽選にも加わらない）。この PC の localStorage（xmas-mascot-off）に覚える。
+ *    札がないページでは、画面の左下に出す
  *  ・URL の ?xmas=0 で止める、?xmas=1 で12月以外でも出す。?xmas=fast で間隔 2 秒、?xmas=rare で毎回レアの一言、
  *    ?xmas=premium で、抽選なしでこの画面にプレミアを出す（見た目の確認用。シートには残らない）
  *  ・絵はすべてこのファイルの中の SVG（オリジナル）。外のファイルは読まない
@@ -1651,7 +1654,20 @@ WHY=（C-2 で直したのに、まだ安全とは言えない理由を1文で�
     'box-shadow:0 0 0 4px rgba(255,255,255,.7),0 0 34px rgba(245,183,0,.85),0 10px 30px rgba(0,0,0,.25);opacity:0;}' +
     '.xm-ban b{display:block;font-size:24px;font-weight:900;letter-spacing:.04em;}' +
     '.xm-ban span{display:block;margin-top:4px;font-size:14px;font-weight:700;}' +
-    '@media print{.xm-w,.xm-s,.xm-pw,.xm-sp,.xm-cf,.xm-ban{display:none!important;}}';
+    /* 表示のオン／オフのスイッチ（学籍番号の札のすぐ上） */
+    '.xm-tg{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;font-size:11.5px;line-height:1.4;color:#52606d;background:rgba(255,255,255,.92);' +
+    'border:1px solid #d3d9e0;border-radius:6px;cursor:pointer;user-select:none;white-space:nowrap;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;z-index:75;}' +
+    '.xm-tg.xm-fix{position:fixed;left:10px;bottom:10px;}' +
+    '.xm-tg.xm-in{position:absolute;left:-1px;bottom:calc(100% + 6px);}' +
+    '.xm-tg i{position:relative;display:inline-block;width:28px;height:16px;border-radius:8px;background:#9aa5b1;transition:background .15s;}' +
+    '.xm-tg i::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .15s;}' +
+    '.xm-tg[aria-checked="true"] i{background:#1f9d55;}' +
+    '.xm-tg[aria-checked="true"] i::after{left:14px;}' +
+    '.xm-tg em{font-style:normal;min-width:2em;}' +
+    '.xm-tg:focus-visible{outline:2px solid #1668B5;outline-offset:2px;}' +
+    'html.xm-off .xm-w,html.xm-off .xm-s,html.xm-off .xm-pw,html.xm-off .xm-sp,html.xm-off .xm-cf,html.xm-off .xm-ban{display:none!important;}' +
+    '@media (max-width:640px){.xm-tg{display:none!important;}}' +
+    '@media print{.xm-w,.xm-s,.xm-pw,.xm-sp,.xm-cf,.xm-ban,.xm-tg{display:none!important;}}';
   document.head.appendChild(st);
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -1671,7 +1687,7 @@ WHY=（C-2 で直したのに、まだ安全とは言えない理由を1文で�
     // 足もと：フッターと、余白の下にある固定の部品（学籍番号の札・TA HELP! など）の上
     var bottom = H, f = document.querySelector('footer.nislab-foot');
     if (f) bottom = Math.min(bottom, f.getBoundingClientRect().top);
-    document.querySelectorAll('.vg-badge, .help, .breakbox').forEach(function (el) {
+    document.querySelectorAll('.vg-badge, .xm-tg, .help, .breakbox').forEach(function (el) {
       var r = el.getBoundingClientRect();
       if (!r.width || r.top < H * .5) return;
       if (r.right > x0 && r.left < x1 + cw) bottom = Math.min(bottom, r.top);
@@ -1754,7 +1770,7 @@ WHY=（C-2 で直したのに、まだ安全とは言えない理由を1文で�
   var last = '', busy = false;
   function next() { setTimeout(run, q === 'fast' ? 2000 : rnd(40000, 90000)); }
   function run() {
-    if (document.hidden || busy) { setTimeout(run, 5000); return; }
+    if (document.hidden || busy || off) { setTimeout(run, 5000); return; }
     var G = gutter();
     if (!G) { setTimeout(run, 20000); return; }   // 余白がない画面では出さない（幅が変わったら、また出る）
     var name, mv = pick(MOVE_NAMES);
@@ -1872,9 +1888,9 @@ WHY=（C-2 で直したのに、まだ安全とは言えない理由を1文で�
     function ask() {
       if (Date.now() - t0 > 150 * 60000) return;   // 開いてから2時間半で聞くのをやめる
       var sid = ''; try { sid = localStorage.getItem('viewlog-sid-' + course) || ''; } catch (e) {}
-      if (document.hidden || !sid) { setTimeout(ask, 60000); return; }
+      if (document.hidden || !sid || off) { setTimeout(ask, 60000); return; }
       fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ act: 'lucky', course: course, page: V.page || document.title, sid: sid }) })
+        body: JSON.stringify({ act: 'lucky', course: course, page: V.page || document.title, sid: sid, ip: window.VIEWLOG_IP || '' }) })
         .then(function (r) { return r.json(); })
         .then(function (r) {
           if (!r || !r.ok || r.off) return;                       // 古い Code.gs・名簿にない・記録を止めている → 何もしない
@@ -1887,7 +1903,35 @@ WHY=（C-2 で直したのに、まだ安全とは言えない理由を1文で�
     setTimeout(ask, rnd(60000, 120000));
   }
 
+  /* ---------------------------------------------------------------- 表示のオン／オフ（2026-12-09、小板）
+   *  学籍番号の札（.vg-badge。viewgate.js が作り直すことがある）の中に入れて、札のすぐ上に出す。札がなければ左下に固定 */
+  var OFFKEY = 'xmas-mascot-off', off = false;
+  try { off = localStorage.getItem(OFFKEY) === '1'; } catch (e) {}
+  var tg = document.createElement('div');
+  tg.setAttribute('role', 'switch'); tg.tabIndex = 0;
+  tg.title = 'クリスマスのキャラクターを出す・出さない';
+  tg.innerHTML = '🎄 マスコット <i></i><em></em>';
+  function setOff(v) {
+    off = v;
+    try { localStorage.setItem(OFFKEY, v ? '1' : '0'); } catch (e) {}
+    document.documentElement.classList.toggle('xm-off', v);
+    tg.setAttribute('aria-checked', v ? 'false' : 'true');
+    tg.querySelector('em').textContent = v ? 'オフ' : 'オン';
+  }
+  setOff(off);
+  tg.addEventListener('click', function () { setOff(!off); });
+  tg.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setOff(!off); } });
+  function place() {
+    var b = document.querySelector('.vg-badge');
+    if (b) {
+      if (tg.parentNode !== b) { tg.removeAttribute('style'); tg.removeAttribute('data-nf-b'); tg.className = 'xm-tg xm-in'; b.appendChild(tg); }
+    } else if (tg.parentNode !== document.body) {
+      tg.removeAttribute('style'); tg.removeAttribute('data-nf-b'); tg.className = 'xm-tg xm-fix'; document.body.appendChild(tg);
+    }
+  }
+
   function start() {
+    place(); setInterval(place, 1000);
     setTimeout(run, q ? 800 : rnd(10000, 20000));
     if (q === 'premium') setTimeout(premium, 1500); else lottery();
   }
