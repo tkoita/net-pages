@@ -1009,6 +1009,295 @@ try{new MutationObserver(req).observe(document.body,{childList:true,subtree:fals
 setTimeout(req,1500);
 })();</script>
 <!-- sitefooter:end -->
+<!-- xfeed:start -->
+<style>/* ---- みんなのタイムライン（X 風。投稿は 30 秒だけ表示。2026-12-09）---- */
+.xf{position:fixed;right:12px;top:12px;bottom:60px;width:330px;z-index:66;display:flex;flex-direction:column;
+  background:#fff;border:1px solid #c2cbd6;border-radius:16px;box-shadow:0 8px 30px rgba(20,30,45,.16);overflow:hidden;
+  font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",YuGothic,"Meiryo",sans-serif;font-size:14px;line-height:1.55;color:#0f1419;}
+.xf *{box-sizing:border-box;}
+.xf-hd{display:flex;align-items:center;gap:8px;padding:10px 12px 9px 14px;border-bottom:1px solid #e3e8ee;background:rgba(255,255,255,.96);}
+.xf-hd .lg{width:26px;height:26px;border-radius:8px;background:#0f1419;color:#fff;display:grid;place-items:center;font-weight:900;font-size:15px;flex:none;}
+.xf-hd .tt{flex:1;min-width:0;}
+.xf-hd .tt b{display:block;font-size:15px;font-weight:800;}
+.xf-hd .tt > span{display:block;font-size:11.5px;color:#536471;}
+.xf-hd .live{font-size:11px;font-weight:800;color:#0f766e;background:#d6f3ee;border-radius:10px;padding:1px 8px;white-space:nowrap;}
+.xf-hd .live.off{color:#64748b;background:#eef1f4;}
+.xf-hd .x{font:inherit;border:0;background:none;color:#536471;font-size:20px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:50%;}
+.xf-hd .x:hover{background:#eef1f4;}
+.xf-cp{padding:10px 12px 8px;border-bottom:1px solid #e3e8ee;}
+.xf-cp .who{font-size:12px;color:#536471;margin-bottom:4px;}
+.xf-cp .who b{color:#0f1419;}
+.xf-cp textarea{width:100%;font:inherit;font-size:15px;border:0;outline:none;resize:none;min-height:46px;max-height:120px;padding:4px 2px;color:#0f1419;background:transparent;}
+.xf-cp textarea::placeholder{color:#8b98a5;}
+.xf-cp .row{display:flex;align-items:center;gap:10px;justify-content:flex-end;border-top:1px solid #eef1f4;padding-top:7px;}
+.xf-cp .row .note{flex:1;font-size:11.5px;color:#536471;}
+.xf-cp .row .note.bad{color:#b91c1c;font-weight:700;}
+.xf-cp .cnt{font-size:12px;color:#536471;font-variant-numeric:tabular-nums;}
+.xf-cp .cnt.warn{color:#b45309;font-weight:700;}.xf-cp .cnt.over{color:#b91c1c;font-weight:800;}
+.xf-cp .go{font:inherit;font-weight:800;font-size:14px;border:0;border-radius:18px;padding:6px 16px;background:#0f766e;color:#fff;cursor:pointer;}
+.xf-cp .go:disabled{opacity:.45;cursor:default;}
+.xf-tl{flex:1;overflow-y:auto;overscroll-behavior:contain;}
+.xf-empty{padding:28px 18px;text-align:center;color:#536471;font-size:13px;}
+.xf-empty b{display:block;color:#0f1419;font-size:15px;margin-bottom:4px;}
+.xf-p{position:relative;display:flex;gap:10px;padding:10px 12px 12px;border-bottom:1px solid #eef1f4;transition:opacity .6s,transform .6s,max-height .5s,padding .5s;max-height:400px;animation:xfin .35s ease-out;}
+.xf-p:hover{background:#f7f9f9;}
+.xf-p.mine{background:#f0fbf9;}
+.xf-p.bye{opacity:0;transform:translateX(30px);max-height:0;padding-top:0;padding-bottom:0;overflow:hidden;}
+@keyframes xfin{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:none;}}
+.xf-av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px;letter-spacing:-.02em;}
+.xf-av.sm{font-size:10px;}
+.xf-bd{flex:1;min-width:0;}
+.xf-nm{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;font-size:13.5px;}
+.xf-nm b{font-weight:800;}
+.xf-nm .h,.xf-nm .tm{color:#536471;font-size:12.5px;}
+.xf-nm .bdg{font-size:10.5px;font-weight:800;border-radius:4px;padding:0 5px;color:#fff;background:#0b5cad;}
+.xf-nm .bdg.t{background:#b91c1c;}
+.xf-tx{white-space:pre-wrap;word-break:break-word;font-size:14.5px;margin-top:1px;}
+.xf-ac{display:flex;align-items:center;gap:14px;margin-top:5px;font-size:12.5px;color:#536471;}
+.xf-lk{font:inherit;border:0;background:none;color:#536471;cursor:pointer;padding:2px 6px 2px 2px;border-radius:12px;display:inline-flex;gap:4px;align-items:center;}
+.xf-lk:hover{color:#be185d;background:#fde7f1;}
+.xf-lk.on{color:#be185d;font-weight:800;}
+.xf-lk .hrt{font-size:14px;line-height:1;}
+.xf-lk.on .hrt{animation:xfpop .35s;}
+@keyframes xfpop{50%{transform:scale(1.5);}}
+.xf-left{margin-left:auto;font-variant-numeric:tabular-nums;font-size:11.5px;}
+.xf-bar{position:absolute;left:0;bottom:0;height:3px;background:#0f766e;border-radius:0 2px 2px 0;transition:width 1s linear,background .3s;}
+.xf-bar.low{background:#d97706;}.xf-bar.end{background:#dc2626;}
+.xf-ft{font-size:11px;color:#8b98a5;padding:6px 12px;border-top:1px solid #eef1f4;text-align:center;}
+/* 開くボタン（閉じたとき・狭い画面） */
+.xf-tab{position:fixed;right:0;top:45%;z-index:67;font:inherit;font-weight:800;font-size:13px;writing-mode:vertical-rl;letter-spacing:.08em;
+  border:0;border-radius:10px 0 0 10px;padding:12px 7px;background:#0f1419;color:#fff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25);
+  font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",YuGothic,"Meiryo",sans-serif;}
+.xf-tab .dot{display:inline-block;writing-mode:horizontal-tb;min-width:18px;margin-top:6px;padding:0 4px;border-radius:9px;background:#0f766e;font-size:11px;}
+.xf-tab .dot:empty{display:none;}
+html.xf-wide body{padding-right:358px;}
+html.xf-wide .xf-tab{display:none;}
+/* 右に固定した部品（時間のバー・TA HELP!／止まったら押す・休憩のお知らせ）は、タイムラインの左へ寄せる */
+html.xf-wide .tbar,html.xf-wide .help,html.xf-wide .breakbox{right:372px!important;}
+html:not(.xf-wide) .xf{box-shadow:0 10px 40px rgba(0,0,0,.30);width:min(360px,calc(100vw - 24px));}
+html.xf-closed .xf{display:none;}
+html.xf-closed body{padding-right:16px;}
+html.xf-closed .xf-tab{display:block;}
+html:not(.xf-wide):not(.xf-open) .xf{display:none;}
+html.xf-open:not(.xf-wide) .xf-tab{display:none;}
+@media print{.xf,.xf-tab{display:none!important;}html.xf-wide body{padding-right:0;}}
+</style>
+<script>window.XFEED = {"url": "https://script.google.com/macros/s/AKfycbyGT48P-RZwW3allF9Qebk7NuATgsQqz62Zi_yitgb_fMizJtRH41ps4EW57iHMD42T/exec", "page": "第3回_学生用資料_ネットワーク応用", "course": "net"};</script>
+<script>// ---- みんなのタイムライン（X 風。投稿は 30 秒だけ表示。2026-12-09、小板さん）----
+// 3科目共通（2026-12-09、小板）。原本は tkoita/Net の 共通/live/xfeed.js（Syspro・Exp へは 共通/tools/sync_viewlog.py で写す）。
+// 送る先は Google スプレッドシート＋Apps Script（共通/live/xfeed/Code.gs。3科目で1つ。科目ごとに投稿が分かれる）。window.XFEED = {url, page, course}。
+// 学籍番号は入口（viewgate）の番号（localStorage の viewlog-sid-<科目>）を使う。チーム番号はテーマ1の欄（theme1-myinfo）から。
+// url が空のときは「準備中」。URL に ?xfeed=demo を付けると、送らずにこのページの中だけで動く（見た目の確認用）。?xfeed=0 で出さない。
+(function(){
+  var CFG = window.XFEED || {}, URL = CFG.url || '', Q = location.search, COURSE = CFG.course || 'exp';
+  if (/[?&]xfeed=0\b/.test(Q)) return;
+  var DEMO = !!CFG.demo || /[?&]xfeed=demo\b/.test(Q);   // CFG.demo は見本のファイル用（送らずにページの中だけで動く）
+  var LIFE = 30, MAX = 140, OPEN = true, skew = 0, posts = {}, liked = {}, lastIds = '', seen = {}, unread = 0, busy = false;
+  var H = document.documentElement;
+  function st(k, v){ try{ if (v === undefined) return localStorage.getItem(k) || ''; if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){ return ''; } }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function sid(){
+    var v = st('viewlog-sid-' + COURSE); if (v) return v.toUpperCase();
+    var k = window.LIVE_KEY ? st(window.LIVE_KEY + '-sid') : ''; if (k) return k.toUpperCase();
+    try{ v = (JSON.parse(st('theme1-myinfo') || '{}') || {}).sid || ''; }catch(e){ v = ''; }
+    return /^\d{8,10}$/.test(v) ? v : '';
+  }
+  function team(){ try{ return ((JSON.parse(st('theme1-myinfo') || '{}') || {}).team || '').toUpperCase(); }catch(e){ return ''; } }
+  function now(){ return Date.now() + skew; }
+  // 表示名：PCのシールの IP アドレスの4つ目の数字（サーバと同じ決まり）。TA は「TA」、10（教卓）は「Koita」
+  function seatOct(){ var t = String(window.VIEWLOG_SEAT || '').trim(); if (t === '-1') return '-1'; var m = t.match(/(?:^|\.)(\d{1,3})$/); return m ? String(parseInt(m[1], 10)) : ''; }
+  function myName(){ var s = sid(), o = seatOct(); if (o === '10' || s === 'T000') return 'Koita'; if (/^T/.test(s)) return 'TA'; return o || '?'; }
+
+  // ---- 部品 ----
+  var box = document.createElement('aside'); box.className = 'xf'; box.setAttribute('aria-label', 'みんなのタイムライン');
+  box.innerHTML =
+    '<div class="xf-hd"><div class="lg">#</div><div class="tt"><b>みんなのタイムライン</b><span>投稿は <span class="lf">30</span> 秒で消えます</span></div>' +
+    '<span class="live">LIVE</span><button type="button" class="x" title="閉じる" aria-label="閉じる">×</button></div>' +
+    '<div class="xf-cp"><div class="who"></div><textarea rows="2" maxlength="500" placeholder="いまどうしてる？（質問・できた・つまずき）"></textarea>' +
+    '<div class="row"><span class="note"></span><span class="cnt"></span><button type="button" class="go">ポスト</button></div></div>' +
+    '<div class="xf-tl" aria-live="polite"></div>' +
+    '<div class="xf-ft">名前の代わりに、PCのシールの番号（IP アドレスの最後の数字）が出ます。投稿は記録に残ります</div>';
+  var tab = document.createElement('button'); tab.type = 'button'; tab.className = 'xf-tab'; tab.innerHTML = 'タイムライン<span class="dot"></span>';
+  var tl = box.querySelector('.xf-tl'), ta = box.querySelector('textarea'), go = box.querySelector('.go'), note = box.querySelector('.note'),
+      cnt = box.querySelector('.cnt'), who = box.querySelector('.who'), liveEl = box.querySelector('.live'), dot = tab.querySelector('.dot');
+
+  function wide(){ return window.innerWidth >= 1260; }
+  function shown(){ return wide() ? !H.classList.contains('xf-closed') : H.classList.contains('xf-open'); }
+  function layout(){
+    H.classList.toggle('xf-wide', wide());
+    // 上はヘッダ・TA の帯の下、下はフッター・TA HELP! などの上
+    var top = 12, bot = window.innerHeight - 56;
+    var nav = document.querySelector('.topnav'), clk = document.querySelector('.nowclock'), tb = document.querySelector('.tabar');
+    if (!wide()){ if (nav) top = Math.max(top, nav.getBoundingClientRect().bottom + 8); }
+    if (clk && !wide()){ var r = clk.getBoundingClientRect(); if (r.height) top = Math.max(top, r.bottom + 8); }
+    if (tb && !tb.hidden){ var rt = tb.getBoundingClientRect(); if (rt.height && rt.right > window.innerWidth - 360) top = Math.max(top, rt.bottom + 8); }
+    ['.help .open', '.trbtn', 'footer.nislab-foot'].forEach(function(q){
+      var e = document.querySelector(q); if (!e) return; var r = e.getBoundingClientRect();
+      if (r.height && r.left < window.innerWidth && r.right > window.innerWidth - 360 && r.top > window.innerHeight / 2) bot = Math.min(bot, r.top - 10);
+    });
+    box.style.top = top + 'px'; box.style.bottom = Math.max(12, window.innerHeight - bot) + 'px';
+  }
+  function setShown(on){
+    if (wide()) { H.classList.toggle('xf-closed', !on); st('xfeed-closed', on ? null : '1'); }
+    else H.classList.toggle('xf-open', on);
+    if (on){ unread = 0; dot.textContent = ''; }
+    layout(); poll(true);
+  }
+  box.querySelector('.x').onclick = function(){ setShown(false); };
+  tab.onclick = function(){ setShown(true); if (!wide()) ta.focus(); };
+
+  // ---- 書く ----
+  function who_(){
+    var s = sid();
+    if (!s){ who.innerHTML = '入口で学籍番号を入れると、書けるようになります'; return false; }
+    who.innerHTML = '<b>' + esc(myName()) + '</b> として書きます';
+    return true;
+  }
+  function count(){
+    var n = ta.value.trim().length, rest = MAX - n;
+    cnt.textContent = n ? String(rest) : ''; cnt.className = 'cnt' + (rest < 0 ? ' over' : rest <= 20 ? ' warn' : '');
+    go.disabled = busy || !n || rest < 0 || !OPEN || !sid();
+  }
+  function say(t, bad){ note.textContent = t || ''; note.className = 'note' + (bad ? ' bad' : ''); }
+  ta.addEventListener('input', function(){ count(); ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; });
+  ta.addEventListener('keydown', function(e){ if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); if (!go.disabled) send(); } });
+  go.onclick = send;
+
+  function api(d){
+    d.course = COURSE; d.sid = sid(); d.team = COURSE === 'exp' ? team() : ''; d.page = CFG.page || document.title; d.ip = window.VIEWLOG_IP || ''; d.seat = window.VIEWLOG_SEAT || '';
+    if (DEMO) return Promise.resolve(demoPost(d));
+    return fetch(URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(d)}).then(function(r){ return r.json(); });
+  }
+  function send(){
+    if (!URL && !DEMO){ say('まだ準備中です', true); return; }
+    var text = ta.value.trim(); if (!text) return;
+    busy = true; count(); say('送っています…');
+    api({act:'post', text:text}).then(function(r){
+      busy = false;
+      if (!r.ok){ say(r.err || '送れませんでした', true); count(); return; }
+      ta.value = ''; ta.style.height = ''; say('送りました（' + LIFE + ' 秒で消えます）');
+      setTimeout(function(){ if (note.textContent.indexOf('送りました') === 0) say(''); }, 4000);
+      if (r.now) skew = r.now - Date.now();
+      r.post.mine = 1; posts[r.post.id] = r.post; seen[r.post.id] = 1; draw(); count();
+    }).catch(function(){ busy = false; say('送れませんでした（つながりを確かめて、もう一度）', true); count(); });
+  }
+  function like(id, btn){
+    if (liked[id] || (!URL && !DEMO) || !sid()) return;
+    liked[id] = 1; var p = posts[id]; if (p) p.likes = (p.likes || 0) + 1; draw();
+    api({act:'like', id:id}).then(function(r){ if (r.ok && r.likes && posts[id]) { posts[id].likes = Math.max(posts[id].likes, r.likes); draw(); } }).catch(function(){});
+  }
+
+  // ---- 描く ----
+  function color(t){
+    var P = ['#0f766e','#c2410c','#7c3aed','#15803d','#be185d','#0b5cad','#b45309','#4338ca','#0e7490','#9f1239','#4d7c0f','#6d28d9'];
+    var m = String(t || '').match(/(\d+)/), h = 0; if (m) return P[(parseInt(m[1], 10) - 1 + P.length) % P.length];
+    for (var i = 0; i < String(t).length; i++) h = (h * 31 + String(t).charCodeAt(i)) % P.length; return P[h];
+  }
+  function ago(ms){ var s = Math.max(0, Math.floor(ms / 1000)); return s < 60 ? s + '秒' : Math.floor(s / 60) + '分'; }
+  function item(p){
+    var staff = p.role === 'teacher' || p.role === 'ta', name = p.name || '?';
+    var el = document.createElement('article'); el.className = 'xf-p' + (p.mine ? ' mine' : ''); el.setAttribute('data-id', p.id);
+    el.innerHTML = '<div class="xf-av' + (name.length > 3 ? ' sm' : '') + '" style="background:' + (staff ? (p.role === 'ta' ? '#b91c1c' : '#0b5cad') : color(name)) + '">' + esc(name) + '</div>' +
+      '<div class="xf-bd"><div class="xf-nm"><b>' + esc(name) + '</b><span class="tm">· <span class="ag"></span></span></div>' +
+      '<div class="xf-tx">' + esc(p.text) + '</div>' +
+      '<div class="xf-ac"><button type="button" class="xf-lk"><span class="hrt">♡</span><span class="n"></span></button><span class="xf-left"></span></div></div>' +
+      '<div class="xf-bar"></div>';
+    el.querySelector('.xf-lk').onclick = function(){ like(p.id, this); };
+    return el;
+  }
+  function draw(){
+    var t = now(), keep = [];
+    Object.keys(posts).forEach(function(id){ if (t - posts[id].t >= LIFE * 1000) delete posts[id]; else keep.push(posts[id]); });
+    keep.sort(function(a, b){ return b.t - a.t; });
+    // 消えるものは、ふわっと消してから外す
+    Array.prototype.forEach.call(tl.querySelectorAll('.xf-p'), function(el){
+      var id = el.getAttribute('data-id');
+      if (!posts[id] && !el.classList.contains('bye')){ el.classList.add('bye'); setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 650); }
+    });
+    var prev = null;
+    keep.forEach(function(p){
+      var el = tl.querySelector('.xf-p[data-id="' + p.id + '"]:not(.bye)');
+      if (!el){ el = item(p); }
+      if (prev ? prev.nextSibling !== el : tl.firstChild !== el) tl.insertBefore(el, prev ? prev.nextSibling : tl.firstChild);
+      prev = el;
+      var left = LIFE * 1000 - (t - p.t), frac = Math.max(0, left / (LIFE * 1000));
+      el.querySelector('.ag').textContent = ago(t - p.t);
+      el.querySelector('.xf-left').textContent = 'あと ' + Math.max(0, Math.ceil(left / 1000)) + ' 秒';
+      var bar = el.querySelector('.xf-bar'); bar.style.width = (frac * 100) + '%'; bar.className = 'xf-bar' + (left < 5000 ? ' end' : left < 10000 ? ' low' : '');
+      el.style.opacity = left < 4000 ? String(0.35 + 0.65 * left / 4000) : '';
+      var lk = el.querySelector('.xf-lk'); lk.className = 'xf-lk' + (liked[p.id] ? ' on' : '');
+      lk.querySelector('.hrt').textContent = liked[p.id] ? '♥' : '♡'; lk.querySelector('.n').textContent = p.likes ? p.likes : '';
+    });
+    var em = tl.querySelector('.xf-empty');
+    if (!keep.length && !tl.querySelector('.xf-p:not(.bye)')){
+      if (!em){ em = document.createElement('div'); em.className = 'xf-empty'; tl.appendChild(em); }
+      em.innerHTML = !URL && !DEMO ? '<b>準備中です</b>先生がこの欄を使えるようにします' :
+        !OPEN ? '<b>いまは投稿できません</b>先生が止めています' : '<b>いまは静かです</b>書いたことは ' + LIFE + ' 秒だけ、全員の画面に出ます';
+    } else if (em) em.parentNode.removeChild(em);
+    liveEl.className = 'live' + (OPEN && (URL || DEMO) ? '' : ' off'); liveEl.textContent = OPEN && (URL || DEMO) ? 'LIVE' : '停止中';
+  }
+
+  // ---- 読む ----
+  var pt = null;
+  function poll(soon){
+    clearTimeout(pt);
+    if (!URL && !DEMO){ draw(); return; }
+    var wait = document.hidden ? 20000 : shown() ? 3500 : 10000;
+    pt = setTimeout(load, soon ? 50 : wait);
+  }
+  function load(){
+    var p = DEMO ? Promise.resolve(demoGet()) : fetch(URL + '?course=' + encodeURIComponent(COURSE) + '&t=' + Date.now()).then(function(r){ return r.json(); });
+    p.then(function(r){
+      if (!r || !r.ok) return;
+      if (r.now) skew = r.now - Date.now();
+      OPEN = r.open !== false; LIFE = r.life || 30; MAX = r.max || 140; box.querySelector('.lf').textContent = LIFE;
+      var got = {};
+      (r.posts || []).forEach(function(q){
+        got[q.id] = 1;
+        if (posts[q.id]) { posts[q.id].likes = Math.max(posts[q.id].likes || 0, q.likes || 0); }
+        else { posts[q.id] = q; if (!seen[q.id]){ seen[q.id] = 1; if (!shown()) unread++; } }
+      });
+      Object.keys(posts).forEach(function(id){ if (!got[id] && !posts[id].mine) delete posts[id]; });
+      if (!OPEN) posts = {};
+      dot.textContent = unread ? String(unread) : '';
+      draw(); count();
+    }).catch(function(){}).then(function(){ poll(); });
+  }
+
+  // ---- ためし（?xfeed=demo）----
+  var DP = [], DL = 0;
+  var SAMPLE = [['23','2-3 の /explain、3行にまとめるのむずい…'],['41','PART 1 の ③、55 出た！'],['TA','ローカルにすると直ります。困ったら TA HELP! で','ta'],
+    ['17','ブランチ名って名字だけでいいんだっけ'],['Koita','あと10分で次の PART に進みます','teacher'],['62','コンフリクトの印 <<<<<<< ってどこまで消す？']];
+  function demoGet(){
+    var t = Date.now(); DP = DP.filter(function(p){ return t - p.t < LIFE * 1000; });
+    if (t - DL > 6000){ DL = t; var s = SAMPLE[Math.floor(Math.random() * SAMPLE.length)];
+      DP.push({id:'d' + t.toString(36), t:t, name:s[0], role:s[2] || '', text:s[1], likes:Math.floor(Math.random() * 4)}); }
+    DP.forEach(function(p){ if (Math.random() < .15) p.likes++; });
+    return {ok:true, open:true, now:t, life:LIFE, max:MAX, posts:DP.map(function(p){ return {id:p.id,t:p.t,name:p.name,role:p.role,text:p.text,likes:p.likes}; })};
+  }
+  function demoPost(d){
+    var t = Date.now();
+    if (d.act === 'post'){ var nm = myName(), p = {id:'m' + t.toString(36), t:t, name:nm, role:nm === 'Koita' ? 'teacher' : nm === 'TA' ? 'ta' : '', text:d.text, likes:0}; DP.push(p); return {ok:true, post:p, now:t, life:LIFE}; }
+    if (d.act === 'like'){ var n = 0; DP.forEach(function(p){ if (p.id === d.id) n = ++p.likes; }); return {ok:true, likes:n}; }
+    return {ok:false};
+  }
+
+  // ---- はじめる ----
+  function start(){
+    document.body.appendChild(box); document.body.appendChild(tab);
+    if (st('xfeed-closed')) H.classList.add('xf-closed');
+    layout(); who_(); count(); draw();
+    window.addEventListener('resize', layout); window.addEventListener('scroll', function(){ if (!wide()) layout(); }, {passive:true});
+    setInterval(function(){ draw(); who_(); count(); }, 1000);
+    setInterval(layout, 2000);
+    document.addEventListener('visibilitychange', function(){ if (!document.hidden) poll(true); });
+    window.addEventListener('storage', function(){ who_(); count(); });
+    poll(true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<!-- xfeed:end -->
 <!-- viewlog:start -->
 <style>/* ---- 学籍番号の入口（3科目共通。共通/live/viewgate.js といっしょに使う。2026-11-11）---- */
 html.vg-locked body > *:not(.vg-gate){filter:blur(7px);pointer-events:none;user-select:none;}
