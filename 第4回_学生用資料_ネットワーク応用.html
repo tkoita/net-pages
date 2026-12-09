@@ -1363,29 +1363,6 @@ FAIL  ケース2  1本目が黙っていても、2本目・3本目にすぐ答�
   setInterval(tick, 1000);
 })();
 </script>
-<!-- sitefooter:start -->
-<style>.nislab-foot-sp{height:44px}footer.nislab-foot{position:fixed;left:0;right:0;bottom:0;z-index:70;box-sizing:border-box;margin:0;padding:0 16px;max-width:none;background:rgba(220,226,233,.95);backdrop-filter:saturate(150%) blur(10px);-webkit-backdrop-filter:saturate(150%) blur(10px);border-top:1px solid #c2cbd6;font:700 12.5px/1 system-ui,-apple-system,'Segoe UI','Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic UI',Meiryo,sans-serif;color:#52606d}footer.nislab-foot .nf-in{height:34px;display:flex;align-items:center;justify-content:center;gap:0;white-space:nowrap;overflow:hidden}footer.nislab-foot a{color:#1f5fa8;text-decoration:none}footer.nislab-foot a:hover{text-decoration:underline}footer.nislab-foot .sep{margin:0 .8em;color:#9aa5b1;font-weight:400}@media (max-width:560px){footer.nislab-foot .nf-mail{display:none}footer.nislab-foot .sep2{display:none}}@media print{footer.nislab-foot{position:static;background:none;border-top:1px solid #ccc}.nislab-foot-sp{display:none}}</style>
-<div class="nislab-foot-sp" aria-hidden="true"></div><footer class="nislab-foot"><div class="nf-in"><a href="https://nisk.doshisha.ac.jp/" target="_blank" rel="noopener">NISLab (Koita &amp; Kohiga)</a><span class="sep">＋</span><a href="https://zenn.dev/p/nislab" target="_blank" rel="noopener">Zenn</a><span class="sep sep2">｜</span><span class="nf-mail">Koita (<a href="mailto:tkoita@mail.doshisha.ac.jp">tkoita@mail.doshisha.ac.jp</a>)</span></div></footer>
-<script>(function(){
-var f=document.querySelector('footer.nislab-foot');if(!f)return;
-try{var t=document.querySelector('.topnav,header');if(t){var c=getComputedStyle(t);
- if(c.backgroundColor&&c.backgroundColor!=='rgba(0, 0, 0, 0)')f.style.background=c.backgroundColor;
- if(c.borderBottomColor&&parseFloat(c.borderBottomWidth)>0)f.style.borderTopColor=c.borderBottomColor;}}catch(e){}
-var busy=false;
-function lift(){busy=false;var h=f.offsetHeight,vh=innerHeight;
- var els=document.body.querySelectorAll(':scope > *, :scope > * > *');
- for(var i=0;i<els.length;i++){var el=els[i];if(el===f||f.contains(el))continue;
-  var cs=getComputedStyle(el);if(cs.position!=='fixed')continue;
-  var b=el.getAttribute('data-nf-b');
-  if(b===null){if(cs.bottom==='auto'||cs.top!=='auto'&&parseFloat(cs.top)<vh*0.5)continue;
-   b=parseFloat(cs.bottom);if(!(b<120))continue;el.setAttribute('data-nf-b',b);}
-  el.style.setProperty('bottom',(parseFloat(b)+h)+'px','important');}}
-function req(){if(!busy){busy=true;requestAnimationFrame(lift);}}
-req();addEventListener('load',req);addEventListener('resize',req);
-try{new MutationObserver(req).observe(document.body,{childList:true,subtree:false});}catch(e){}
-setTimeout(req,1500);
-})();</script>
-<!-- sitefooter:end -->
 <!-- xfeed:start -->
 <style>/* ---- みんなのタイムライン（X 風。投稿は 30 秒だけ表示。2026-12-09）---- */
 .xf{position:fixed;right:12px;top:12px;bottom:60px;width:330px;z-index:66;display:flex;flex-direction:column;
@@ -1675,6 +1652,29 @@ html.xf-open:not(.xf-wide) .xf-tab{display:none;}
 })();
 </script>
 <!-- xfeed:end -->
+<!-- sitefooter:start -->
+<style>.nislab-foot-sp{height:44px}footer.nislab-foot{position:fixed;left:0;right:0;bottom:0;z-index:70;box-sizing:border-box;margin:0;padding:0 16px;max-width:none;background:rgba(220,226,233,.95);backdrop-filter:saturate(150%) blur(10px);-webkit-backdrop-filter:saturate(150%) blur(10px);border-top:1px solid #c2cbd6;font:700 12.5px/1 system-ui,-apple-system,'Segoe UI','Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic UI',Meiryo,sans-serif;color:#52606d}footer.nislab-foot .nf-in{height:34px;display:flex;align-items:center;justify-content:center;gap:0;white-space:nowrap;overflow:hidden}footer.nislab-foot a{color:#1f5fa8;text-decoration:none}footer.nislab-foot a:hover{text-decoration:underline}footer.nislab-foot .sep{margin:0 .8em;color:#9aa5b1;font-weight:400}footer.nislab-foot .nf-upd{font-weight:400;color:#52606d}footer.nislab-foot .nf-upd b{font-weight:700;font-variant-numeric:tabular-nums}@media (max-width:560px){footer.nislab-foot .nf-mail{display:none}footer.nislab-foot .sep2{display:none}footer.nislab-foot{font-size:11px;padding:0 8px}footer.nislab-foot .sep{margin:0 .5em}}@media print{footer.nislab-foot{position:static;background:none;border-top:1px solid #ccc}.nislab-foot-sp{display:none}}</style>
+<div class="nislab-foot-sp" aria-hidden="true"></div><footer class="nislab-foot"><div class="nf-in"><a href="https://nisk.doshisha.ac.jp/" target="_blank" rel="noopener">NISLab (Koita &amp; Kohiga)</a><span class="sep">＋</span><a href="https://zenn.dev/p/nislab" target="_blank" rel="noopener">Zenn</a><span class="sep sep2">｜</span><span class="nf-mail">Koita (<a href="mailto:tkoita@mail.doshisha.ac.jp">tkoita@mail.doshisha.ac.jp</a>)</span><span class="sep">｜</span><span class="nf-upd" title="このページを最後に直した日">最終更新 <b>2026-11-08</b></span></div></footer>
+<script>(function(){
+var f=document.querySelector('footer.nislab-foot');if(!f)return;
+try{var t=document.querySelector('.topnav,header');if(t){var c=getComputedStyle(t);
+ if(c.backgroundColor&&c.backgroundColor!=='rgba(0, 0, 0, 0)')f.style.background=c.backgroundColor;
+ if(c.borderBottomColor&&parseFloat(c.borderBottomWidth)>0)f.style.borderTopColor=c.borderBottomColor;}}catch(e){}
+var busy=false;
+function lift(){busy=false;var h=f.offsetHeight,vh=innerHeight;
+ var els=document.body.querySelectorAll(':scope > *, :scope > * > *');
+ for(var i=0;i<els.length;i++){var el=els[i];if(el===f||f.contains(el))continue;
+  var cs=getComputedStyle(el);if(cs.position!=='fixed')continue;
+  var b=el.getAttribute('data-nf-b');
+  if(b===null){if(cs.bottom==='auto'||cs.top!=='auto'&&parseFloat(cs.top)<vh*0.5)continue;
+   b=parseFloat(cs.bottom);if(!(b<120))continue;el.setAttribute('data-nf-b',b);}
+  el.style.setProperty('bottom',(parseFloat(b)+h)+'px','important');}}
+function req(){if(!busy){busy=true;requestAnimationFrame(lift);}}
+req();addEventListener('load',req);addEventListener('resize',req);
+try{new MutationObserver(req).observe(document.body,{childList:true,subtree:false});}catch(e){}
+setTimeout(req,1500);
+})();</script>
+<!-- sitefooter:end -->
 <!-- viewlog:start -->
 <style>/* ---- 学籍番号の入口（3科目共通。共通/live/viewgate.js といっしょに使う。2026-11-11）---- */
 html.vg-locked body > *:not(.vg-gate){filter:blur(7px);pointer-events:none;user-select:none;}
