@@ -47,6 +47,38 @@ h2::before{content:"";width:4px;height:18px;background:var(--accent);border-radi
   <h1>ネットワーク応用　授業資料</h1>
   <p class="lead">同志社大学　理工学部 情報システムデザイン学科 ／ 担当：小板<br><b>受講者向けの資料をここにまとめています。</b>授業中は、このページから資料を開いてください。<br><b class="pc-only">すべての資料は PC で開いてください。PC 上での操作のための資料です。</b></p>
 
+  <h2>開発環境の使い方（毎回）</h2>
+  <p class="note"><b>JM教室のPCは、ログオフすると設定が消えます。</b>授業の最初に「毎回の授業の最初にやること」を済ませてください。各回の資料からも、ここの付録へリンクしています。</p>
+  <div class="docs">
+    <a class="doc ref" href="付録_VSCode_Copilot_Java.html">
+      <span class="tag">付録　全13回で使う</span>
+      <div class="t">VS Code ＋ GitHub Copilot ＋ Java</div>
+      <p class="d">フォルダの開き方、Copilot のサインイン、ターミナル、<code>javac</code> → <code>java</code> での実行、Copilot の使い方と、プログラムが分からないときの聞き方（実例つき）。<b>全部を読む必要はありません。</b>下の一覧から、必要な節に直接飛べます。</p>
+    </a>
+  </div>
+  <div class="toc">
+  <ul class="files">
+    <li><a href="付録_VSCode_Copilot_Java.html#every">毎回の授業の最初にやること</a>
+        <span class="w">英語表示なら開き直す → Copilot にサインイン → <code>java -version</code> を確かめる、の3つ</span></li>
+    <li><a href="付録_VSCode_Copilot_Java.html#s1">1　フォルダを用意する</a>
+        <span class="w">その回のフォルダ（<code>net03</code> など）を作り、配布セットを展開して開く。「信頼しますか？」には「はい」</span></li>
+    <li><a href="付録_VSCode_Copilot_Java.html#s2">2　Copilot にサインインする</a>
+        <span class="w">画面いちばん上の Copilot のアイコン → 「GitHub で続行する」。毎回の授業で必要</span></li>
+    <li><a href="付録_VSCode_Copilot_Java.html#s3">3　ターミナルを開く</a>
+        <span class="w"><code>Ctrl</code> ＋ <code>Shift</code> ＋ <code>@</code>。2枚以上の使い方、<code>Ctrl</code> ＋ <code>C</code> で止める</span></li>
+    <li><a href="付録_VSCode_Copilot_Java.html#s4-3">4　Java を作って動かす</a>
+        <span class="w"><code>javac -encoding UTF-8</code> → <code>java</code>。引数の渡し方。▷ボタンは使わない</span></li>
+    <li><a href="付録_VSCode_Copilot_Java.html#s4-5">4-5　サーバとクライアントを両方動かす</a>
+        <span class="w">先にサーバ、あとからクライアント。直したら古いプログラムを止めてから</span></li>
+    <li><a href="付録_VSCode_Copilot_Java.html#s5">5　Copilot の使い方</a>
+        <span class="w">授業での決まり、コメント → <code>Tab</code>、<code>Ctrl</code> ＋ <code>I</code>、<code>/explain</code>・<code>/fix</code></span></li>
+    <li><a href="付録_VSCode_Copilot_Java.html#s5-6">5-6　分からないときの聞き方</a>
+        <span class="w">必要な人だけ。第3回のコードを使った実例4つ</span></li>
+    <li><a href="付録_VSCode_Copilot_Java.html#s6">6　うまくいかないとき</a>
+        <span class="w">画面に出た文字から探す表。提案が出ない、<code>javac</code> が通らない、<code>Address already in use</code> など</span></li>
+  </ul>
+  </div>
+
   <h2>今週の資料</h2>
   <p class="note"><b>授業の前に一度、上から目を通しておいてください。</b>当日は資料を見ながら手を動かします。</p>
   <div class="docs">
@@ -273,38 +305,6 @@ h2::before{content:"";width:4px;height:18px;background:var(--accent);border-radi
       <div class="t">生成AI時代の新プログラミング実践ガイド : Pythonで学ぶGPTとCopilotの活用ベストプラクティス　／ 松本直樹</div>
       <p class="d"><b>頼み方と、出てきたコードの扱い方を深めたいときに。</b>例は Python ですが、頼み方と確かめ方は Java でも同じです。<span class="url">https://kinoden.kinokuniya.co.jp/doshisha/bookdetail/p/KP00091199</span></p>
     </a>
-  </div>
-
-  <h2>開発環境の使い方（毎回）</h2>
-  <p class="note"><b>JM教室のPCは、ログオフすると設定が消えます。</b>授業の最初に「毎回の授業の最初にやること」を済ませてください。各回の資料からも、ここの付録へリンクしています。</p>
-  <div class="docs">
-    <a class="doc ref" href="付録_VSCode_Copilot_Java.html">
-      <span class="tag">付録　全13回で使う</span>
-      <div class="t">VS Code ＋ GitHub Copilot ＋ Java</div>
-      <p class="d">フォルダの開き方、Copilot のサインイン、ターミナル、<code>javac</code> → <code>java</code> での実行、Copilot の使い方と、プログラムが分からないときの聞き方（実例つき）。<b>全部を読む必要はありません。</b>下の一覧から、必要な節に直接飛べます。</p>
-    </a>
-  </div>
-  <div class="toc">
-  <ul class="files">
-    <li><a href="付録_VSCode_Copilot_Java.html#every">毎回の授業の最初にやること</a>
-        <span class="w">英語表示なら開き直す → Copilot にサインイン → <code>java -version</code> を確かめる、の3つ</span></li>
-    <li><a href="付録_VSCode_Copilot_Java.html#s1">1　フォルダを用意する</a>
-        <span class="w">その回のフォルダ（<code>net03</code> など）を作り、配布セットを展開して開く。「信頼しますか？」には「はい」</span></li>
-    <li><a href="付録_VSCode_Copilot_Java.html#s2">2　Copilot にサインインする</a>
-        <span class="w">画面いちばん上の Copilot のアイコン → 「GitHub で続行する」。毎回の授業で必要</span></li>
-    <li><a href="付録_VSCode_Copilot_Java.html#s3">3　ターミナルを開く</a>
-        <span class="w"><code>Ctrl</code> ＋ <code>Shift</code> ＋ <code>@</code>。2枚以上の使い方、<code>Ctrl</code> ＋ <code>C</code> で止める</span></li>
-    <li><a href="付録_VSCode_Copilot_Java.html#s4-3">4　Java を作って動かす</a>
-        <span class="w"><code>javac -encoding UTF-8</code> → <code>java</code>。引数の渡し方。▷ボタンは使わない</span></li>
-    <li><a href="付録_VSCode_Copilot_Java.html#s4-5">4-5　サーバとクライアントを両方動かす</a>
-        <span class="w">先にサーバ、あとからクライアント。直したら古いプログラムを止めてから</span></li>
-    <li><a href="付録_VSCode_Copilot_Java.html#s5">5　Copilot の使い方</a>
-        <span class="w">授業での決まり、コメント → <code>Tab</code>、<code>Ctrl</code> ＋ <code>I</code>、<code>/explain</code>・<code>/fix</code></span></li>
-    <li><a href="付録_VSCode_Copilot_Java.html#s5-6">5-6　分からないときの聞き方</a>
-        <span class="w">必要な人だけ。第3回のコードを使った実例4つ</span></li>
-    <li><a href="付録_VSCode_Copilot_Java.html#s6">6　うまくいかないとき</a>
-        <span class="w">画面に出た文字から探す表。提案が出ない、<code>javac</code> が通らない、<code>Address already in use</code> など</span></li>
-  </ul>
   </div>
 
   <div class="foot">同志社大学　ネットワーク応用 ／ 担当：小板</div>
