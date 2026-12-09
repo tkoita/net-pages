@@ -1560,7 +1560,7 @@ WHY=（C-2 で直したのに、まだ安全とは言えない理由を1文で�
  *    Apps Script（共通/live/viewlog/Code.gs の act:'lucky'）が科目ごと・1日1人だけを抽選で選ぶ。選ばれた人の画面にだけ、
  *    金色のそりが画面の上を飛び、紙吹雪と「プレミア」の札が出る（約12秒。クリックのじゃまはしない）。
  *    選ばれた人はシート「プレミア」に残る。Code.gs が古いまま（act:'lucky' を知らない）なら何も起きない
- *  ・クリックや文字の選択のじゃまをしない（pointer-events:none）。印刷には出ない。「動きを減らす」設定の PC では出さない
+ *  ・吹き出しやプレミアは、クリックや文字の選択のじゃまをしない（pointer-events:none）。ふだんのキャラクターだけは押せる（押すと大きくなって逃げる。2026-12-09）。印刷には出ない。「動きを減らす」設定の PC では出さない
  *  ・表示のオン／オフ（2026-12-09、小板）：画面左下の学籍番号の札のすぐ上に「マスコット」のスイッチ。オフにすると、
  *    キャラクター・吹き出し・プレミアを出さない（プレミアの抽選にも加わらない）。この PC の localStorage（xmas-mascot-off）に覚える。
  *    札がないページでは、画面の左下に出す
@@ -1637,7 +1637,7 @@ WHY=（C-2 で直したのに、まだ安全とは言えない理由を1文で�
   /* ---------------------------------------------------------------- 見た目 */
   var st = document.createElement('style');
   st.textContent =
-    '.xm-w{position:fixed;left:0;top:0;width:64px;height:72px;z-index:65;pointer-events:none;will-change:transform;transform-origin:0 0;}' +
+    '.xm-w{position:fixed;left:0;top:0;width:64px;height:72px;z-index:65;pointer-events:auto;cursor:pointer;will-change:transform;transform-origin:0 0;-webkit-tap-highlight-color:transparent;}' +
     '.xm-b{width:64px;height:72px;transform-origin:50% 100%;will-change:transform;}' +
     '.xm-b svg{display:block;width:64px;height:72px;overflow:visible;}' +
     '.xm-s{position:fixed;left:0;top:0;z-index:65;pointer-events:none;box-sizing:border-box;background:#fff;border:2px solid #1f2933;' +
@@ -1811,7 +1811,54 @@ WHY=（C-2 で直したのに、まだ安全とは言えない理由を1文で�
     }
     var opt = { duration: total, easing: 'linear', fill: 'forwards' };
     var an = w.animate(kw, opt); b.animate(kb, opt); s.animate(ks, opt);
-    an.onfinish = function () { w.remove(); s.remove(); next(); };
+    var st = { G: G, w: w, b: b, s: s, an: an, end: performance.now() + total, lv: 0, done: false };
+    an.onfinish = function () { finish(st); };
+    w.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); flee(st); });
+  }
+  function finish(st) { if (st.done) return; st.done = true; st.w.remove(); st.s.remove(); next(); }
+
+  /* ---------------------------------------------------------------- クリックすると逃げる（2026-12-09、小板「クリックしたら1回り大きくなって、素早くどこかに逃げる。動きが速くてランダムに。もう1回でさらに大きく、逃げ回る。滞在時間は今と同じ」）
+   *  1回ごとに 1.25 倍（3回目くらいで止まる）。動きは回数が増えるほど速く。いなくなる時刻は、はじめに決まった時刻のまま */
+  function flee(st) {
+    if (st.done) return;
+    st.lv++;
+    var G = gutter() || st.G, now = performance.now(), left = Math.max(1600, st.end - now);
+    st.end = now + left;
+    // いまの位置（transform の matrix から）
+    var m = new DOMMatrixReadOnly(getComputedStyle(st.w).transform), x = m.m41, y = m.m42;
+    st.an.cancel(); st.b.getAnimations().forEach(function (a) { a.cancel(); }); st.s.remove();
+    var gw = Math.max(G.cw, (G.x1 + G.cw) - G.x0);
+    var sc = Math.min(G.k * Math.pow(1.25, st.lv), G.k * 2, Math.max(G.k, (gw - 4) / 64));   // 余白からはみ出すほどは大きくしない
+    var cw = 64 * sc, ch = 72 * sc, floor = G.g + 72 * G.k - ch;                              // 足もとはそのまま
+    var xa = G.side === 'L' ? Math.max(2, G.x0 - 2) : G.x0, xb = Math.max(xa, (G.side === 'L' ? G.x0 + gw : G.W - 4) - cw);
+    var ya = Math.max(90, floor - Math.min(innerHeight * .55, 340 + st.lv * 60)), yb = floor;
+    var seg = Math.max(110, 380 / (1 + .7 * (st.lv - 1)));   // 1回あたりの移動（ミリ秒）。回数が増えるほど速い
+    var exitT = Math.max(260, seg * 1.6);
+    var kf = [{ offset: 0, transform: 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + sc + ')' }];
+    var kb = [{ offset: 0, transform: 'scaleX(1) rotate(0deg) scaleY(.8)' }];
+    var t = 0, pts = [], px = x, sx = 1;
+    // はじめに「びくっ」と大きくなる（その場で）
+    pts.push({ t: 120, x: x, y: Math.min(y, floor), r: 0, sx: sx, sy: 1.15 });
+    while (t + exitT < left - 200) {
+      var d = seg * rnd(.6, 1.4), nx = rnd(xa, xb), ny = Math.random() < .55 ? yb : rnd(ya, yb);
+      sx = nx >= px ? 1 : -1; px = nx;
+      pts.push({ t: d, x: nx, y: ny, r: rnd(-25, 25), sx: sx, sy: rnd(.85, 1.1) });
+      if (Math.random() < .3) pts.push({ t: Math.min(220, d * .5), x: nx, y: ny, r: 0, sx: -sx, sy: .9 });   // きょろきょろ
+      t += pts[pts.length - 1].t + d;
+    }
+    pts.push({ t: exitT, x: G.side === 'L' ? -cw - 20 : G.W + 20, y: yb, r: 0, sx: G.side === 'L' ? -1 : 1, sy: 1 });   // 画面の外へ
+    var tot = 0; pts.forEach(function (p) { tot += p.t; });
+    var acc = 0;
+    pts.forEach(function (p) {
+      acc += p.t; var off = Math.min(1, acc / tot);
+      kf.push({ offset: off, transform: 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px) scale(' + sc + ')' });
+      kb.push({ offset: off, transform: 'scaleX(' + p.sx + ') rotate(' + (p.r * p.sx).toFixed(1) + 'deg) scaleY(' + p.sy + ')' });
+    });
+    // 残りの時間のうち、出ていくまでは走り回り、残りは画面の外で待つ（いなくなる時刻は変えない）
+    var dur = Math.min(tot, left);
+    st.an = st.w.animate(kf, { duration: dur, easing: 'ease-in-out', fill: 'forwards' });
+    st.b.animate(kb, { duration: dur, easing: 'linear', fill: 'forwards' });
+    st.an.onfinish = function () { setTimeout(function () { finish(st); }, Math.max(0, st.end - performance.now())); };
   }
 
   /* ---------------------------------------------------------------- スーパースペシャル・プレミア */
