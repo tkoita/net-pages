@@ -1493,6 +1493,11 @@ html.vg-locked, html.vg-locked body{overflow:hidden;}
 .me.vg-me .msg.bad{display:inline;margin-left:0;}
 .me.vg-me .mer:empty{display:none;}
 @media print{.vg-sid{display:none!important;}}
+/* 席の守り（2026-12-10、小板）：出口が教室のPCでないときは「-1 で開く」を主に。席の重複の知らせ */
+.vg-alt{margin-top:12px;padding-top:4px;border-top:1px dashed #d3d9e0;}
+.vg-alt[hidden]{display:none;}
+.vg-k-campus .vg-go:not(.vg-out),.vg-k-outside .vg-go:not(.vg-out){color:#1668B5;background:#fff;border:1px solid #1668B5;font-weight:700;font-size:14px;padding:8px;}
+.vg-msg.vg-dup{padding:8px 10px;background:#fef2f2;border:1px solid #fca5a5;border-radius:6px;}
 </style>
 <script>window.VIEWLOG = {"url": "https://script.google.com/macros/s/AKfycbwDugtsYOtdKCJQwJ9KpZZKmOQKCDgSzKESiyQ4wHjwEfk3x0e3iHWS0mTARFZb5ueO/exec", "course": "net", "page": "中間レポート_課題資料_ネットワーク応用", "noPhone": true};</script>
 <script>// ---- 学籍番号の入口と、資料を見ていた時間の記録（3科目共通。2026-11-11、小板）-----------------
@@ -1518,6 +1523,10 @@ html.vg-locked, html.vg-locked body{overflow:hidden;}
 //   授業時間外に自習するときは、最後の数字の欄に「-1」を入れる（記録は「-1」。授業の評価対象外の操作になる）。1日に1回聞く（その日のうちは覚える）。
 //   window.VIEWLOG_SEAT（'172.28.8.23' か '-1'）として、閲覧ログと各回の送る欄に seat で付けて送る。
 //   ヘッダの「IP …」の右のカッコ内にも出す（2026-12-09、小板。3科目共通）
+// ・席の守り（2026-12-10、小板。3科目共通）：入口を出したら、出口の IP の種類だけを記録シートに聞く（act:'where'。出口の一覧はサーバにだけある）。
+//   教室のPC（大学の proxy の出口）なら、シールの番号を入れる欄を主にする。学内のほか・学外なら「-1 で開く」を主にし、シールの欄は控えめにする。
+//   同じ日に、ほかの人がもう使っている席を入れると、サーバが断る（dup）。入口に「目の前のPCを起動して、そこからログインして」と出し、
+//   席の欄を空にする。見ていた時間を送ったときに、自分の席がほかの人（教室のPCから入れた人）に渡っていたら、入口がもう一度かぶさる
 // ★ このファイルに閉じタグの文字列を書かないこと（HTML に埋め込むと、そこで script が終わる）
 (function(){
   var C = window.VIEWLOG || {};
@@ -1653,6 +1662,8 @@ html.vg-locked, html.vg-locked body{overflow:hidden;}
       '<p class="vg-d vg-d2">シールの最後の数字（' + SEAT_MIN + '〜' + SEAT_MAX + '）だけを入れます。その日のうちは、このブラウザが覚えます。</p>' +
       '<p class="vg-d vg-d2 vg-self"><b>授業時間外に自習するときは「-1」</b>を入れてください。その場合は、授業の評価対象外の操作となります。</p>' +
       '<button type="button" class="vg-go">資料を開く</button>' +
+      '<div class="vg-alt" hidden><button type="button" class="vg-go vg-out">-1 で開く（JM教室のPCではない・時間外の自習）</button>' +
+      '<p class="vg-d vg-d2">授業の評価対象外の操作になります。JM教室のPCで開いているときは、上の欄にシールの番号を入れてください。</p></div>' +
       '<p class="vg-msg"></p>' +
       '<p class="vg-note">この資料を見ていた時間（画面に出ていて、5分以内に操作したとき）、つないできた場所（インターネットの出口のアドレス）、このPCの IP アドレス（または -1）を、学籍番号といっしょに記録します。対面の授業で教室にいたかの確認に使います。</p>' +
       '</form>';
@@ -1669,6 +1680,15 @@ html.vg-locked, html.vg-locked body{overflow:hidden;}
     f.addEventListener('submit', function(ev){ ev.preventDefault(); });
     inp.addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); if (sin.value) go(); else sin.focus(); } });
     b.addEventListener('click', go);
+    // 出口の種類で入口の出し方を変える（2026-12-10）。教室のPCならシールの欄を主に、それ以外は「-1 で開く」を主に
+    var alt = gate.querySelector('.vg-alt');
+    alt.querySelector('.vg-out').addEventListener('click', function(){ sin.value = SEAT_OUT; go(); });
+    if (URL) IPP.then(function(){ return post({act:'where'}); }).then(function(r){
+      if (!gate || !r || !r.kind) return;
+      var card = gate.querySelector('.vg-card');
+      card.classList.add('vg-k-' + r.kind);
+      if (r.kind !== 'proxy'){ alt.hidden = false; gate.querySelector('.vg-self').hidden = true; }
+    }).catch(function(){});
     function go(){
       if (b.disabled) return;
       var s = norm(inp.value);
@@ -1682,7 +1702,10 @@ html.vg-locked, html.vg-locked body{overflow:hidden;}
       post({act:'join', sid:s}).then(function(r){
         b.disabled = false;
         if (r && r.ok){ sid = s; store(KEY, s); open_(); }
-        else m.textContent = (r && r.msg) || '受け付けられませんでした';
+        else {
+          m.textContent = (r && r.msg) || '受け付けられませんでした';
+          if (r && r.dup){ saveSeat(''); sin.value = ''; m.classList.add('vg-dup'); try { sin.focus(); } catch(e) {} }   // 席の重複（2026-12-10）
+        }
       }).catch(function(){
         // つながらないときは、形だけ確かめて開く（記録は、つながったときから）
         b.disabled = false; sid = s; store(KEY, s); open_();
@@ -1716,20 +1739,25 @@ html.vg-locked, html.vg-locked body{overflow:hidden;}
   ['scroll', 'mousemove', 'keydown', 'click', 'touchstart', 'wheel'].forEach(function(ev){
     window.addEventListener(ev, function(){ lastAct = Date.now(); }, {passive:true});
   });
-  function flush(){
+  function flush(keep){
     var sec = Math.round(acc / 1000);
     if (sec < 1 || !sid || !URL) { acc = 0; return; }
     acc = 0;
-    try { post({act:'view', sid:sid, sec:sec, ses:SES}, true).catch(function(){}); } catch(e) {}
+    try {
+      post({act:'view', sid:sid, sec:sec, ses:SES}, keep !== false).then(function(r){
+        // 自分の席がほかの人に渡っていたら、入口をもう一度出す（2026-12-10）
+        if (r && r.dup && !gate){ saveSeat(''); headSid(); lock(r.msg); }
+      }).catch(function(){});
+    } catch(e) {}
   }
   setInterval(function(){
     var now = Date.now(), dt = now - lastTick;
     lastTick = now;
     if (sid && !gate && document.visibilityState === 'visible' && now - lastAct < 300000 && dt < 30000) acc += dt;
-    if (acc >= 60000) flush();
+    if (acc >= 60000) flush(false);
   }, 5000);
-  document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden') flush(); lastTick = Date.now(); });
-  window.addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden') flush(true); lastTick = Date.now(); });
+  window.addEventListener('pagehide', function(){ flush(true); });
 
   // 携帯かどうか。UA が携帯か、触って使う画面で短い辺が 600px より小さい（iPhone の「PC 版サイト」も含める）
   function isPhone(){
