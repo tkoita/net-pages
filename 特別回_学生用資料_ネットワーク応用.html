@@ -2112,7 +2112,7 @@ html.xf-open:not(.xf-wide) .xf-tab{display:none;}
   box.innerHTML =
     '<div class="xf-hd"><div class="lg">#</div><div class="tt"><b>みんなのタイムライン</b><span>投稿は <span class="lf">30</span> 秒で消えます</span></div>' +
     '<span class="live">LIVE</span><button type="button" class="x" title="閉じる" aria-label="閉じる">×</button></div>' +
-    '<div class="xf-cp"><div class="who"></div><textarea rows="2" maxlength="500" placeholder="いまどうしてる？（質問・できた・つまずき）"></textarea>' +
+    '<div class="xf-cp"><div class="who"></div><textarea rows="2" maxlength="500" placeholder="いまどうしてる？（質問・できた・つまずき）　Enter で投稿・Shift＋Enter で改行"></textarea>' +
     '<div class="row"><span class="note"></span><span class="cnt"></span><button type="button" class="go">ポスト</button></div></div>' +
     '<div class="xf-tl" aria-live="polite"></div>' +
     '<div class="xf-ft">名前の代わりに、PCのシールの番号（IP アドレスの最後の数字）が出ます。投稿は記録に残ります</div>';
@@ -2159,7 +2159,11 @@ html.xf-open:not(.xf-wide) .xf-tab{display:none;}
   }
   function say(t, bad){ note.textContent = t || ''; note.className = 'note' + (bad ? ' bad' : ''); }
   ta.addEventListener('input', function(){ count(); ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; });
-  ta.addEventListener('keydown', function(e){ if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); if (!go.disabled) send(); } });
+  // Enter 1つで送る。Shift + Enter で改行。日本語の変換中の Enter（確定）は送らない（2026-12-14、小板「Enter1つで投稿できるように」）
+  ta.addEventListener('keydown', function(e){
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+    e.preventDefault(); if (!go.disabled) send();
+  });
   go.onclick = send;
 
   function api(d){
