@@ -1173,7 +1173,7 @@ Q4_BEFORE=（問4：直す前に、HttpGet で /../secret.txt を頼んだとき
   document.querySelectorAll('.stepcheck').forEach(function(box){
     var id = box.getAttribute('data-step'), msg = box.querySelector('.msg');
     box.querySelector('.sdone').addEventListener('click', function(){
-      post({act:'step', step:id}, msg, this, function(){ store(stepKey(id), '1'); markSteps(); say(msg, '届きました。止まったら、右下の「止まったら押す」へ', true);
+      post({act:'step', step:id}, msg, this, function(){ store(stepKey(id), '1'); markSteps(); say(msg, '届きました。止まったら、手を挙げてください', true);
         var ho = document.querySelector('.help .open'); if (ho && ho.classList.contains('on')){ ho.classList.remove('on'); ho.textContent = '止まったら押す'; }
       });
     });
