@@ -1202,7 +1202,7 @@ html.vg-locked, html.vg-locked body{overflow:hidden;}
     document.body.appendChild(gate);
     var f = gate.querySelector('form'), inp = gate.querySelector('.vg-in'), m = gate.querySelector('.vg-msg'), b = gate.querySelector('.vg-go');
     var sin = gate.querySelector('.vg-seatin');
-    if (msg) m.textContent = msg;
+    if (msg){ m.textContent = msg; m.classList.add('vg-dup'); }   // 席の重複の注意は、赤い枠で出す（2026-12-22）
     if (okForm(sid)) inp.value = sid;   // 学籍番号がもう分かっていれば入れておく（IP だけを聞くとき）
     var cur = window.VIEWLOG_SEAT || '';
     if (cur) sin.value = cur === SEAT_OUT ? SEAT_OUT : cur.slice(SEAT_PRE.length);
@@ -1244,6 +1244,10 @@ html.vg-locked, html.vg-locked body{overflow:hidden;}
       });
     }
   }
+  // 自分の席が、教室のPCから入れたほかの人と重なったとき：席を消して、入口をもう一度出す（2026-12-22、小板。3科目共通）
+  // 閲覧ログの返事（dup）のほか、各回の送る欄（live.js）も、返事に seatDup があれば window.VIEWLOG_SEATDUP(seatMsg) を呼ぶ
+  function seatDup(msg){ if (gate) return; saveSeat(''); headSid(); lock(msg); }
+  window.VIEWLOG_SEATDUP = seatDup;
   // 右下の小さな札（下4桁と「変える」）
   function badge(){
     var old = document.querySelector('.vg-badge');
@@ -1278,7 +1282,7 @@ html.vg-locked, html.vg-locked body{overflow:hidden;}
     try {
       post({act:'view', sid:sid, sec:sec, ses:SES}, keep !== false).then(function(r){
         // 自分の席がほかの人に渡っていたら、入口をもう一度出す（2026-12-10）
-        if (r && r.dup && !gate){ saveSeat(''); headSid(); lock(r.msg); }
+        if (r && r.dup) seatDup(r.msg);
       }).catch(function(){});
     } catch(e) {}
   }
