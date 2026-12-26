@@ -47,11 +47,16 @@ h2::before{content:"";width:4px;height:18px;background:var(--accent);border-radi
   <h1>ネットワーク応用　授業資料</h1>
   <p class="lead">同志社大学　理工学部 情報システムデザイン学科 ／ 担当：小板<br><b>受講者向けの資料をここにまとめています。</b>授業中は、このページから資料を開いてください。<br><b class="pc-only">すべての資料は PC で開いてください。PC 上での操作のための資料です。</b></p>
 
-  <h2>今週の資料</h2>
+  <h2>今週と、次回の資料</h2>
   <p class="note"><b>授業の前に一度、上から目を通しておいてください。</b>当日は資料を見ながら手を動かします。</p>
   <div class="docs">
+    <a class="doc now" href="期末レポート_授業資料_ネットワーク応用.html">
+      <span class="tag">第8回（最終回）1/12 ＋ 期末レポート</span>
+      <div class="t">Webサーバ商店街</div>
+      <p class="d">1人1つ、自分の店（Web サーバ <code>Mise.java</code>）を持ち、<b>困った客に負けない店</b>と、<b>相手の店を困らせるカード</b>を作って対戦します。順位はページに出ます。この資料が、期末レポートの課題も兼ねます（本番リーグ50点＋レポート50点。<b>締切 1/25（月）23:59</b>）。<b>送るのは、1/12 の授業が始まってから</b>（それより前に送ったものは消えます）。</p>
+    </a>
     <a class="doc now" href="第7回_学生用資料_ネットワーク応用.html">
-      <span class="tag">第7回　今週</span>
+      <span class="tag">第7回（12/22）</span>
       <div class="t">ブラウザに返す　自分の Web サーバ</div>
       <p class="d">第6回は HTTP の返事を<b>読む側</b>でした。今日はブラウザに返事を<b>返す側</b>です。問1 は先生と一緒に返事の行を書き、問2 からは自分のペースで：<b>長さはバイトで数える</b>（<code>Content-Length</code>）、<b>種類で見え方が変わる</b>（<code>Content-Type</code>）、<code>www</code> の外は <b>403</b> で断る。課題は授業中に貼った <code>WebServer.java</code> と <code>観察メモ.txt</code>。</p>
     </a>
@@ -110,6 +115,11 @@ h2::before{content:"";width:4px;height:18px;background:var(--accent);border-radi
   <h2>配布ファイルのダウンロード</h2>
   <p class="note"><b>まず zip を1つ落とせば、中に全部入っています。</b>Windows のエクスプローラーでそのまま開けます。<b>zip の中から直接は動かないので、作業するフォルダに展開してから</b>使ってください。</p>
   <div class="docs">
+    <a class="doc dl" href="dist/期末レポート_学生配布セット.zip">
+      <span class="tag">期末レポート　一式</span>
+      <div class="t">Webサーバ商店街 ― 配布ファイル一式</div>
+      <p class="d">資料・<code>Shoten.java</code>（店の建物）・<code>Mise.java</code>（わたしの店）・<code>Kyaku.java</code>（客を送る道具）・<code>card.txt</code>・<code>damaru.txt</code>・<code>NetViz.java</code> が入っています。デスクトップに置いて「すべて展開」すると、<code>期末レポート_学生配布セット</code> の中に <code>shoten</code> ができます。<b>最初に「はじめに.txt」を読んでください。</b><span class="meta">ZIP 形式</span></p>
+    </a>
     <a class="doc dl" href="dist/第7回_学生配布セット.zip">
       <span class="tag">第7回　一式</span>
       <div class="t">ブラウザに返す（自分の Web サーバ） ― 配布ファイル一式</div>
@@ -339,7 +349,7 @@ h2::before{content:"";width:4px;height:18px;background:var(--accent);border-radi
 </section>
 <!-- sitefooter:start -->
 <style>.nislab-foot-sp{height:44px}footer.nislab-foot{position:fixed;left:0;right:0;bottom:0;z-index:70;box-sizing:border-box;margin:0;padding:0 16px;max-width:none;background:rgba(220,226,233,.95);backdrop-filter:saturate(150%) blur(10px);-webkit-backdrop-filter:saturate(150%) blur(10px);border-top:1px solid #c2cbd6;font:700 12.5px/1 system-ui,-apple-system,'Segoe UI','Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic UI',Meiryo,sans-serif;color:#52606d}footer.nislab-foot .nf-in{height:34px;display:flex;align-items:center;justify-content:center;gap:0;white-space:nowrap;overflow:hidden}footer.nislab-foot a{color:#1f5fa8;text-decoration:none}footer.nislab-foot a:hover{text-decoration:underline}footer.nislab-foot .sep{margin:0 .8em;color:#9aa5b1;font-weight:400}footer.nislab-foot .nf-upd{font-weight:400;color:#52606d}footer.nislab-foot .nf-upd b{font-weight:700;font-variant-numeric:tabular-nums}@media (max-width:560px){footer.nislab-foot .nf-mail{display:none}footer.nislab-foot .sep2{display:none}footer.nislab-foot{font-size:11px;padding:0 8px}footer.nislab-foot .sep{margin:0 .5em}}@media print{footer.nislab-foot{position:static;background:none;border-top:1px solid #ccc}.nislab-foot-sp{display:none}}</style>
-<div class="nislab-foot-sp" aria-hidden="true"></div><footer class="nislab-foot"><div class="nf-in"><a href="https://nisk.doshisha.ac.jp/" target="_blank" rel="noopener">NISLab (Koita &amp; Kohiga)</a><span class="sep">＋</span><a href="https://zenn.dev/p/nislab" target="_blank" rel="noopener">Zenn</a><span class="sep sep2">｜</span><span class="nf-mail">Koita (<a href="mailto:tkoita@mail.doshisha.ac.jp">tkoita@mail.doshisha.ac.jp</a>)</span><span class="sep">｜</span><span class="nf-upd" title="このページを最後に直した日時">最終更新 <b>2026-12-10 04:15</b></span></div></footer>
+<div class="nislab-foot-sp" aria-hidden="true"></div><footer class="nislab-foot"><div class="nf-in"><a href="https://nisk.doshisha.ac.jp/" target="_blank" rel="noopener">NISLab (Koita &amp; Kohiga)</a><span class="sep">＋</span><a href="https://zenn.dev/p/nislab" target="_blank" rel="noopener">Zenn</a><span class="sep sep2">｜</span><span class="nf-mail">Koita (<a href="mailto:tkoita@mail.doshisha.ac.jp">tkoita@mail.doshisha.ac.jp</a>)</span><span class="sep">｜</span><span class="nf-upd" title="このページを最後に直した日時">最終更新 <b>2026-12-27 05:00</b></span></div></footer>
 <script>(function(){
 var f=document.querySelector('footer.nislab-foot');if(!f)return;
 try{var t=document.querySelector('.topnav,header');if(t){var c=getComputedStyle(t);
