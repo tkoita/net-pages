@@ -408,6 +408,19 @@ html:not(.sm-wide):not(.sm-open) .sm-tab{display:block;}
 .adv-ft{padding:2px 10px 7px;font-size:10.5px;color:#64748b;text-align:right;}
 @media print{.adv{display:none!important;}}
 @media print{aside.sm,.sm-tab{display:none!important;}html.sm-wide body{padding-left:0;}}
+/* 予告編と中まとめ（story.js） */
+.story{max-width:720px;margin:16px auto 0;}
+.story video,.story canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;background:#fafbfc;border:1px solid #cbd5e1;}
+.story canvas{margin-top:12px;}
+.story .act{margin-top:12px;padding:14px 16px;background:#FFFBF0;border:2px solid #EFD193;border-radius:12px;scroll-margin:110px 0 56px;}
+.story .act.now{border-color:#E8A317;box-shadow:0 0 0 4px rgba(232,163,23,.25);}
+.story .act h4{margin:0 0 10px;font-size:16px;line-height:1.6;}
+.story .pick{display:flex;flex-wrap:wrap;gap:8px;}
+.story button{font:700 14.5px/1.5 inherit;font-family:inherit;min-height:44px;padding:8px 14px;color:#1f2933;background:#fff;border:2px solid #94a3b8;border-radius:10px;cursor:pointer;}
+.story button[aria-pressed=true]{background:#1668B5;border-color:#1668B5;color:#fff;}
+.story button:focus-visible{outline:3px solid #E8A317;outline-offset:2px;}
+.story .res{margin:10px 0 0;font-size:14.5px;line-height:1.8;}
+@media print{.story video,.story canvas{display:none;}}
 /* ---- 右上の時刻の札（Exp・Syspro の最新資料と同じ形。2026-12-10、小板「ヘッダーなど本文以外は Exp と同じに」）----
    ヘッダの右の列（.gostack）に、いちばん右のボタン・「資料の一覧 →」と一緒に置く。*/
 .gostack{position:relative;flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px;}
@@ -470,7 +483,18 @@ html:not(.sm-wide):not(.sm-open) .sm-tab{display:block;}
     <li><b>締切まで</b>：順位を見ながら、店とカードを直して送り直す（<a class="ulink" href="#liga">本番リーグ</a>・<b>50点</b>。早く参加した人ほど得）</li>
     <li><b>締切まで</b>：<a class="ulink" href="#how">問1〜4</a> をレポートに書き、e-class に出す（<b>50点</b>）</li>
   </ol>
-  <div class="ainote"><b>★ 締切は、本番リーグもレポートも 1月25日（月）23:59。</b> 教室に来たら、開始を待たずに <a class="ulink" href="#prep">準備</a> を始めてください（5分で終わります）。止まったら、手を挙げてください。<br><br><b>★ 1/12 を待たずに、もう始めてかまいません。</b> 送った店は、その日からリーグに出たまま残ります。早さの点は 1/16（土）までに開店すれば満点です。早く出した人ほど、順位を見て直す回数が増えます。</div>
+  <div class="ainote"><b>★ 締切は、本番リーグもレポートも 1月25日（月）23:59。</b> 教室に来たら、開始を待たずに <a class="ulink" href="#prep">準備</a> を始めてください（5分で終わります）。止まったら、手を挙げてください。<br><br><b>★ 授業の前に（1分）：</b> <a class="ulink" href="#yokoku">予告編</a> を見て、1つ予想しておいてください。<br><br><b>★ 1/12 を待たずに、もう始めてかまいません。</b> 送った店は、その日からリーグに出たまま残ります。早さの点は 1/16（土）までに開店すれば満点です。早く出した人ほど、順位を見て直す回数が増えます。</div>
+</section>
+
+<section class="sheet i1" id="yokoku">
+  <div class="eyebrow"><span class="no">予告編</span> <span class="badge">授業の前に・1分</span></div>
+  <h1>返事が、来なくなった</h1>
+  <p class="note"><b>授業の前に見てください</b>（教室に来てからでもかまいません）。18秒の動画を見て、1つ予想します。</p>
+  <div class="story">
+    <video controls muted playsinline preload="none" data-next="yact" poster="movie/final_yokoku.jpg" src="movie/final_yokoku.mp4" aria-label="予告編。NetViz の画面。ふだんは頼むとすぐに返事が来る店に、つないだまま何も言わない客が6人来る。すると、ふつうの客に返事が来なくなり、4人が帰る。6人が送ったのは0バイト。なぜ店は止まった？と問いかける"></video>
+    <div class="act" id="yact"><h4 id="yq">店の中で、何が起きていたと思う？</h4><div class="pick" id="yg" role="group" aria-labelledby="yq"><button type="button" data-p="net">通り道が混んで、頼みが届かなかった</button><button type="button" data-p="down">店のプログラムが、エラーで止まった</button><button type="button" data-p="wait">店員が全員、黙る客を待っていた</button></div><p class="res" id="ygm" aria-live="polite">外れてもかまいません。成績には関係しません。音は出ません。</p></div>
+  </div>
+  <div class="foot">予告編 ／ 期末レポート</div>
 </section>
 
 <section class="sheet i1" id="overview">
@@ -605,6 +629,12 @@ html:not(.sm-wide):not(.sm-open) .sm-tab{display:block;}
   </ol>
   <p class="note"><b>こうなれば OK：</b> <code>2000</code> で <code>8</code> か <code>9</code>。<code>300</code> では <code>頼んでいる途中で切られた</code> が出て、ゆっくりな客を2人失う（<code>8</code>）。</p>
   <div class="stepcheck" data-step="s3"><span class="sl">課題1 待つ時間を変えた</span><button type="button" class="sdone">できた</button><span class="scount" data-show="step-s3">できた <b>0</b>人</span><span class="shint">止まったら手を挙げる</span><span class="selapsed" data-first="s3">最初の1人が押してから <b>--分--秒</b>（まだ誰も押していません）</span><span class="msg"></span></div>
+  <p class="plabel sub">1-4　中まとめ（1分）</p>
+  <p class="note">16秒の動画で、ここまでを振り返ります。そのあと、<b>待つ時間を2秒にした店に来たら、いちばん困る客</b> を1つ選んでください。選ぶと、その客が6人来た日の営業が始まります。</p>
+  <div class="story" id="matome">
+    <video controls muted playsinline preload="none" data-next="mact" poster="movie/final_matome.jpg" src="movie/final_matome.mp4" aria-label="中まとめ。店の中では、店員4人が黙る客を5秒ずつ待っていた。待つ時間を2秒にすると、店員が早く空く。短すぎると、ゆっくり頼む客まで切ってしまう。2秒でも切れない客はいるか、と問いかける"></video>
+    <div class="act" id="mact"><h4 id="mq">待つ時間が2秒の店に6人来たら、いちばん困る客は？</h4><div class="pick" id="mg" role="group" aria-labelledby="mq"><button type="button" data-p="mute">ずっと黙っている客</button><button type="button" data-p="slow">1秒に1文字ずつ送る客</button><button type="button" data-p="flick">つないで、すぐ切る客</button></div><canvas id="mcv" role="img" aria-label="選んだ客が6人来た日の、店の中のようす"></canvas><p class="res" id="mm" aria-live="polite">選ぶと、すぐに営業が始まります。</p></div>
+  </div>
   <details class="extra fold"><summary>早く終わった人へ：もっと強い店にするヒント</summary><div class="extra-body">
   <ul class="bullets">
     <li><code>setSoTimeout</code> は、<b>1バイト読むたびに数え直し</b> になります。1文字ずつ送ってくる客は、いつまでも切れません。<b>「この客に、合計で何秒使ったか」</b> を <code>System.nanoTime()</code> で測ると、どうでしょう</li>
@@ -1308,6 +1338,166 @@ copy Mise_jibun.txt Mise.java</pre>
   setInterval(tick, 1000);
 })();
 </script>
+<script>(function(){
+// 場面の絵．動画（film.py）もページの中の絵（story.js）も，ここから描く（1280×720）．見た目は NetViz（丸い顔＝客，緑の四角＝店）
+// 色は資料の図と同じ：赤＝困った客，青＝ふつうの客，緑＝店と店員，アンバー＝待っている
+// 客と店員の動きは sim()．Shoten・Mise・Kyaku と同じ決まりで，○×は本物を動かした結果と同じ（film.py が確かめる）
+const F='"Hiragino Kaku Gothic ProN","Yu Gothic",YuGothic,"Meiryo","Noto Sans CJK JP",sans-serif', MO='Consolas,Menlo,"DejaVu Sans Mono",monospace';
+const P={foe:['#BE3E1B','#FAE5DD'],cli:['#1668B5','#E6F1FB'],srv:['#0F6B60','#E3F5F2'],wait:['#E8A317','#FDF0D4'],gone:['#8a97a6','#f1f5f9']},INK='#1f2933';
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), ease=x=>{x=clamp(x);return x*x*(3-2*x)}, mix=(a,b,k)=>a+(b-a)*k;
+
+// ---- 1日の営業．wait＝待つ時間（秒），kind＝mute（黙る）・slow（1秒に1文字）・flick（すぐ切る）・none
+// [来る時刻, 頼み, ゆっくりか]（Kyaku.java の FUTSU）
+const FUTSU=[[.5,'/hello'],[1.4,'/menu'],[2.3,'/hello',1],[3.2,'/hello'],[4.1,'/nai'],[5,'/hello'],[5.9,'/hello'],[6.8,'/menu',1],[7.7,'/hello'],[8.6,'/menu']];
+function sim(wait,kind){
+  const all=[],q=[],K=[0,1,2,3].map(i=>({i,c:null,free:-1+i*.01})),D=.01;
+  const foe=(s,t)=>{const c={foe:1,s,t,send:kind==='slow'?[0,1,2,3,4].map(x=>t+x):[],bye:kind==='slow'?t+5:kind==='flick'?t+.1:1e9};all.push(c);q.push(c)};
+  const next=[];if(kind!=='none')for(let s=0;s<6;s++)next.push([0,s]);
+  FUTSU.forEach((f,k)=>next.push([f[0],-1,k]));
+  for(let n=0;n<=1000;n++){const t=n*D;
+    for(let j=next.length;j--;)if(next[j][0]<=t+1e-6){const[,s,k]=next.splice(j,1)[0];
+      if(s>=0)foe(s,t);else{const f=FUTSU[k],c={k,s:k%4,t,path:f[1],slow:f[2],full:f[2]?t+1:t,send:f[2]?[t,t+1]:[t]};c.bye=c.full+1;all.push(c);q.push(c)}}
+    all.forEach(c=>{if(c.end==null&&t>=c.bye-1e-6){c.end=t;c.how=c.foe?'bye':'left';if(c.foe&&t<9.9)next.push([c.t+(kind==='flick'?.2:5.02),c.s])}});
+    K.forEach(w=>{const c=w.c;if(!c)return;
+      if(c.end==null&&!c.foe&&t>=c.full-1e-6){c.end=t;c.how='ok'}
+      if(c.end==null&&t-Math.max(c.at,...c.send.filter(x=>x<=t+1e-6))>=wait-1e-6){c.end=t;c.how='cut';if(kind==='slow'&&c.foe)next.push([t+.2,c.s])}
+      if(c.end!=null){w.c=null;w.free=t}});
+    while(q.length){if(q[0].end!=null){q.shift();continue}
+      const w=K.filter(w=>!w.c).sort((a,b)=>a.free-b.free)[0];if(!w)break;const c=q.shift();c.at=t;c.w=w.i;w.c=c;
+      if(!c.foe&&t>=c.full-1e-6){c.end=t;c.how='ok';w.c=null;w.free=t+.3}}
+  }
+  return{wait,kind,all,sold:FUTSU.map((_,k)=>{const c=all.find(x=>x.k===k);return c.how==='ok'})}}
+
+// ---- 部品
+function rr(c,x,y,w,h,r,fill,st,lw=5){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(st){c.strokeStyle=st;c.lineWidth=lw;c.stroke()}}
+function txt(c,s,x,y,z,col=INK,al='center',f=F){c.font=`700 ${z}px ${f}`;c.textAlign=al;c.textBaseline='middle';c.fillStyle=col;c.fillText(s,x,y)}
+function line(c,x1,y1,x2,y2,col,w=5,dash){c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([])}
+function eyes(c,x,y,k,mood){c.fillStyle=c.strokeStyle=INK;c.lineCap='round';c.lineWidth=5*k;
+  for(const d of[-13,13]){c.beginPath();if(mood==='mute'){c.moveTo(x+(d-6)*k,y-7*k);c.lineTo(x+(d+6)*k,y-7*k);c.stroke()}else{c.arc(x+d*k,y-8*k,5.5*k,0,7);c.fill()}}
+  c.beginPath();if(mood==='sad'){c.moveTo(x-12*k,y+17*k);c.quadraticCurveTo(x,y+5*k,x+12*k,y+17*k)}else if(mood==='ok'){c.moveTo(x-13*k,y+9*k);c.quadraticCurveTo(x,y+22*k,x+13*k,y+9*k)}else{c.moveTo(x-11*k,y+13*k);c.lineTo(x+11*k,y+13*k)}c.stroke()}
+function face(c,x,y,col,mood,r=38){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=P[col][1];c.fill();c.strokeStyle=P[col][0];c.lineWidth=6;c.stroke();eyes(c,x,y,r/38,mood)}
+function ring(c,x,y,p,col,r=52){c.lineCap='butt';c.lineWidth=9;c.strokeStyle='#dbe2ea';c.beginPath();c.arc(x,y,r,0,7);c.stroke();c.strokeStyle=col;c.beginPath();c.arc(x,y,r,-1.571,-1.571+6.283*clamp(p));c.stroke()}
+function pill(c,s,x,y,col,z=28,f=MO,tc='#fff'){c.font=`700 ${z}px ${f}`;const w=c.measureText(s).width+z*1.2;rr(c,x-w/2,y-z*.8,w,z*1.6,z*.8,col);txt(c,s,x,y+1,z,tc,'center',f)}
+function zzz(c,x,y,t){const k=(t*.8)%1;txt(c,'Zzz',x+38,y-34-k*5,28,'#52606d')}
+function big(c,mood,sweat){rr(c,900,190,260,300,34,P.srv[1],P.srv[0],8);eyes(c,1030,320,2.1,mood);txt(c,'店（サーバ）',1030,440,34,P.srv[0]);
+  if(sweat){c.fillStyle='#4aa3e0';for(const[a,b]of[[1126,244],[1104,222]]){c.beginPath();c.moveTo(a,b-17);c.quadraticCurveTo(a+15,b+8,a,b+10);c.quadraticCurveTo(a-15,b+8,a,b-17);c.fill()}}}
+// NetViz の画面の枠（上の帯：字幕，その下：数）
+function base(c,cap,stats,a=1){c.globalAlpha=1;c.fillStyle='#fafbfc';c.fillRect(0,0,1280,720);c.fillStyle=P.srv[0];c.fillRect(0,0,1280,10);
+  if(cap!=null){c.fillStyle='#fff';c.fillRect(0,10,1280,82);c.globalAlpha=a;txt(c,cap,640,53,45);c.globalAlpha=1;line(c,0,92,1280,92,'#cbd5e1',2)}
+  let x=30;const y=cap!=null?128:46;txt(c,'NetViz',x,y,30,P.srv[0],'left');x=190;
+  stats.forEach(([l,v,u,col])=>{txt(c,l,x,y,30,'#52606d','left');x+=c.measureText(l).width+12;txt(c,v,x,y-2,42,col||INK,'left');x+=c.measureText(v).width+8;txt(c,u,x,y,30,'#52606d','left');x+=c.measureText(u).width+44})}
+function legend(c,shop,foe=1){const y=684;let x=30;for(const[k,s]of[['foe','困った客'],['cli','ふつうの客'],['srv',shop]].slice(foe?0:1)){c.fillStyle=P[k][0];c.beginPath();c.arc(x+13,y,13,0,7);c.fill();txt(c,s,x+36,y+1,30,P[k][0],'left');x+=36+c.measureText(s).width+30}}
+
+// ---- 外から見た店（予告編）．t＝営業の秒
+const FX=[80,190],SY=i=>212+i*112;                 // 客の場所
+const foeAt=s=>[FX[s>>2],SY(s%4)], cliAt=s=>[345,SY(s)];
+function wire(c,x,y,col,dash){line(c,x+44,y,896,340,col,4,dash)}
+function packet(c,x,y,p,back,s){const k=ease(p);pill(c,s,mix(x+90,820,back?1-k:k),mix(y,340,back?1-k:k),P[back?'srv':'cli'][0])}
+function outside(c,R,t,cap,a,o={}){
+  const live=R.all.filter(x=>x.t<=t&&(x.foe||x.t<4)),on=live.filter(x=>x.end==null||t<x.end);
+  base(c,cap,[['接続中',''+on.length,'本'],['6人から届いた','0','バイト'],...(o.left?[['返事なしで帰った客',''+live.filter(x=>x.how==='left'&&t>=x.end).length,'人',P.wait[0]]]:[])],a);
+  live.filter(x=>x.foe).forEach(x=>{const[X,Y]=foeAt(x.s);wire(c,X,Y,'#e3b3a3')});
+  live.filter(x=>!x.foe).forEach(x=>{const[X,Y]=cliAt(x.s),g=x.end!=null&&t>=x.end?t-x.end:0;if(!g)wire(c,X,Y,t-x.t>.5?P.wait[0]:'#8fc0ea')});
+  big(c,'flat',on.length>5);
+  live.forEach(x=>{const[X,Y]=(x.foe?foeAt:cliAt)(x.s),g=x.end!=null&&t>=x.end?t-x.end:0;
+    c.globalAlpha=clamp((t-x.t)*5)*clamp(1-(g-.35)*2.2);
+    if(x.foe){face(c,X,Y,'foe','mute');zzz(c,X,Y,t+x.s*.3)}
+    else{const w=t-x.t>.5;if(w&&!g)ring(c,X,Y,(t-x.full)/1,P.wait[0]);face(c,X-g*70,Y,g?'gone':w?'wait':'cli',g||w?'sad':'flat');if(g)pill(c,'帰る',X+96,Y,'#52606d',28,F)
+      c.globalAlpha=1;x.send.forEach((s,i)=>{const p=(t-s)/.5;if(p>=0&&p<1)packet(c,X,Y,p,0,x.slow?(i?'lo HTTP…':'GET /hel'):'GET '+x.path)})}
+    c.globalAlpha=1});
+  legend(c,'店')}
+// ふつうの日：頼む → すぐ返事
+function calm(c,t,cap,a){const L=[[.3,1,'/hello','hello!'],[1.5,0,'/menu','コーヒー 100円'],[2.7,2,'/hello','hello!']],n=L.filter(x=>t>=x[0]&&t<x[0]+1.4).length;
+  base(c,cap,[['接続中',''+n,'本'],['返事をもらえた客',''+L.filter(x=>t>=x[0]+1.2).length,'人',P.srv[0]]],a);
+  L.forEach(([s,r])=>{if(t>=s+.1&&t<s+1.4)wire(c,...cliAt(r),'#8fc0ea')});big(c,'ok');
+  L.forEach(([s,r,q,b])=>{const u=t-s,[X,Y]=cliAt(r);if(u<0)return;c.globalAlpha=clamp(u*5);face(c,X,Y,'cli',u>1.2?'ok':'flat');if(u>1.2)pill(c,'返事が来た',X-150,Y,P.srv[0],28,F);c.globalAlpha=1;
+    if(u>.1&&u<.6)packet(c,X,Y,(u-.1)*2,0,'GET '+q);if(u>.7&&u<1.2)packet(c,X,Y,(u-.7)*2,1,b)});legend(c,'店',0)}
+
+// ---- 店の中（中まとめと，ページの中の絵）．外の客は左，相手をしてもらう客は店員の横に来る
+const WX=1130,CX=880;
+function inside(c,R,t,cap,a){
+  const top=cap!=null?164:84,ry=i=>top+52+i*(cap!=null?112:126);
+  base(c,cap,[['待つ時間',''+R.wait,'秒',P.wait[0]],['営業',Math.min(10,t).toFixed(1),'秒']],a);
+  rr(c,760,top-8,500,cap!=null?470:524,26,P.srv[1],P.srv[0],6);
+  const vis=R.all.filter(x=>x.t<=t&&(x.end==null||t<x.end+(x.how==='bye'&&R.kind==='flick'?.08:.8)));
+  const busy=[0,1,2,3].map(i=>vis.find(x=>x.w===i&&x.at<=t&&(x.end==null||t<x.end)));
+  [0,1,2,3].forEach(i=>{const b=busy[i];face(c,WX,ry(i),'srv',b&&b.foe?'sad':b?'flat':'ok',36);if(!b)txt(c,'空き',WX+82,ry(i),28,P.srv[0])});
+  vis.forEach(x=>{const g=x.end!=null&&t>=x.end?t-x.end:0,q=x.foe?[FX[x.s>>2],ry(x.s%4)]:[345,ry(x.s)],k=x.at!=null&&x.at<=t?ease((t-x.at)/.22):0;
+    let X=mix(q[0],CX,k),Y=mix(q[1],x.w!=null?ry(x.w):q[1],k);const at=k>0;
+    c.globalAlpha=clamp((t-x.t)*6)*clamp(1-(g-(x.how==='cut'?.2:.35))*2.2);
+    if(at&&!g)line(c,X+42,Y,WX-40,Y,x.foe?'#d98d75':'#8fc0ea',5);
+    if(at&&!g&&x.foe||at&&!g&&x.slow){const last=Math.max(x.at,...x.send.filter(s=>s<=t));ring(c,X,Y,(t-last)/R.wait,P.foe[0])}
+    if(!at&&!x.foe&&!g)ring(c,X,Y,t-x.full,P.wait[0]);
+    const bad=x.how==='left'||x.how==='cut';
+    face(c,X-(g&&bad?g*(x.how==='cut'?170:50):0),Y,g?(x.how==='ok'?'cli':'gone'):x.foe?'foe':at?'cli':t-x.t>.35?'wait':'cli',g?(x.how==='ok'?'ok':'sad'):x.foe?(R.kind==='mute'?'mute':'flat'):at||t-x.t<.35?'flat':'sad');
+    if(x.foe&&R.kind==='mute'&&!g)zzz(c,X,Y,t+x.s*.3);
+    if(g&&x.how==='ok')pill(c,'返事',X+122,Y,P.srv[0],28,F);
+    if(g&&x.how==='left')pill(c,'帰る',X+96,Y,'#52606d',28,F);
+    if(g&&x.how==='cut')pill(c,'切る',X+122,Y,x.foe?'#52606d':P.foe[0],28,F);
+    if(at&&!g&&R.kind==='slow'&&x.foe)x.send.forEach((s,i)=>{const p=(t-s)/.45;if(p>=0&&p<1)pill(c,'GET/h'[i],mix(X+62,WX-60,ease(p)),Y,P.foe[0],28)});
+    c.globalAlpha=1});
+  legend(c,'店員');
+  {const n=R.all.filter(x=>x.how==='ok'&&x.end<=t).length;FUTSU.forEach((f,k)=>{const x=R.all.find(v=>v.k===k),X=640+k*42,d=x.end<=t;c.beginPath();c.arc(X,684,16,0,7);c.fillStyle=d?(x.how==='ok'?P.cli[0]:'#fff'):'#e8edf2';c.fill();
+      if(d&&x.how!=='ok'){line(c,X-9,675,X+9,693,P.foe[0],5);line(c,X-9,693,X+9,675,P.foe[0],5)}});
+    txt(c,'売り上げ',1082,685,28,'#52606d','left');txt(c,''+n,1222,683,44,P.cli[0])}}
+
+function card(c,L,t){c.globalAlpha=1;c.fillStyle='#0A4A42';c.fillRect(0,0,1280,720);L.forEach((l,i)=>{c.globalAlpha=clamp((t-i*.9)*2.5);txt(c,l,640,360+(i-(L.length-1)/2)*120,i?72:54,i?'#fff':'#A8DCD4')});c.globalAlpha=1}
+
+const R5=sim(5,'mute'),R2=sim(2,'mute'),R03=sim(.3,'mute'),RS=sim(2,'slow'),RQ=sim(2,'flick');
+// 予告編の「だれも来ていない店に6人」だけは，6人が少しずつ現れるように見せる
+const SIX={all:[0,1,2,3,4,5].map(s=>({foe:1,s,t:.3+s*.28,send:[]}))};
+// [絵, 長さ, 字幕]
+const FILM={
+ yokoku:[[calm,4.6,'ふだんの店．頼むと，すぐに返事が来る'],[(c,u,s,a)=>outside(c,SIX,u,s,a),4.6,'そこへ，つないだまま，何も言わない客が6人'],
+   [(c,u,s,a)=>outside(c,R5,u+.25,s,a,{left:1}),4.75,'すると，ふつうの客に返事が来なくなった'],[(c,u)=>card(c,['6人が送ったのは，0バイト．','なぜ，店は止まった？'],u),4]],
+ matome:[[(c,u,s,a)=>inside(c,R5,u,s,a),4.8,'店の中では，店員4人が，黙る客を待っていた'],[(c,u,s,a)=>inside(c,R2,u*1.6,s,a),5,'2秒であきらめると，店員が早く空く'],
+   [(c,u,s,a)=>inside(c,R03,2.15+u*.45,s,a),3,'短すぎると，ゆっくり頼む客まで切ってしまう'],[(c,u)=>card(c,['店員が全員ふさがると，店は止まる．','2秒でも切れない客は，いる？'],u),3.6]]};
+const filmLen=n=>FILM[n].reduce((a,s)=>a+s[1],0);
+function film(c,n,t){for(const s of FILM[n]){if(t<s[1]||s===FILM[n].at(-1)){s[0](c,Math.min(t,s[1]),s[2],clamp(t*3));return}t-=s[1]}}
+// 予告編と中まとめ：「動画を見る → 1つだけ選ぶ」（2026-12-27。Syspro の期末レポートと同じ形）
+var $ = function(i){ return document.getElementById(i); }, still = matchMedia('(prefers-reduced-motion:reduce)').matches, KEY = 'net-fin-story', guess = '';
+try { guess = localStorage.getItem(KEY) || ''; } catch(e){}
+var smooth = {block: 'nearest', behavior: still ? 'auto' : 'smooth'};
+document.querySelectorAll('.story video').forEach(function(v){ v.addEventListener('ended', function(){ var x = $(v.dataset.next); x.classList.add('now'); x.scrollIntoView(smooth); }); });
+
+// 自動再生：動画が画面に半分以上入ったら，音なしで再生する．画面から出たら止め，戻ったら続きから．
+// 自分で止めた動画と，最後まで見た動画は，勝手に再生しない．学籍番号の入口が開いているあいだと，「動きを減らす」設定の PC でも再生しない
+if (!still) document.querySelectorAll('.story video').forEach(function(v){
+  var inView = false, held = false, byUs = false, root = document.documentElement;
+  function sync(){
+    var lock = root.classList.contains('vg-locked'), want = inView && !held && !v.ended && !lock;
+    if (lock && !v.paused){ byUs = true; v.pause(); v.currentTime = 0; return; }   // 入口が出る前に動き出した分は，はじめに戻す
+    if (want && v.paused){ var p = v.play(); if (p) p.catch(function(){}); }
+    else if (!inView && !v.paused){ byUs = true; v.pause(); } }
+  v.muted = true;
+  v.addEventListener('pause', function(){ if (!byUs && !v.ended && inView && !document.hidden) held = true; byUs = false; });
+  v.addEventListener('play', function(){ held = false; });
+  new IntersectionObserver(function(es){ inView = es[es.length - 1].intersectionRatio >= .5; sync(); }, {threshold: [0, .5]}).observe(v);
+  new MutationObserver(sync).observe(root, {attributes: true, attributeFilter: ['class']});
+});
+function mark(id, b){ $(id).querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', x === b); }); }
+function on(id, f){ $(id).addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; mark(id, b); f(b); }); }
+function said(){ var b = $('yg').querySelector('[data-p="' + guess + '"]'); if (!b) return; mark('yg', b); $('ygm').innerHTML = '予想は「' + b.textContent + '」。答え合わせは、1/12 の授業の <a href="#k1">課題1</a> で、自分の店を開けてから。'; }
+on('yg', function(b){ guess = b.dataset.p; try { localStorage.setItem(KEY, guess); } catch(e){} said(); });
+said();
+
+// 中まとめ：選んだ客が6人来た日の営業（scene.js の sim）．売り上げは，本物を動かした結果と同じ
+var RUN = {mute: R2, slow: RS, flick: RQ}, SPEED = 1.7, END = 10, m = null, seen = false, cv = $('mcv'), c = cv.getContext('2d');
+var SAY = {mute: '売り上げ 9。2秒で切れるので、店員はすぐに空きます。もっと困る客がいます。別の客も選んでみましょう。',
+  slow: '売り上げ 2。いちばん困る客です。1秒ごとに1文字届くので、2秒の店でも切れません。次の課題2では、困った客を自分で作ります。',
+  flick: '売り上げ 10。すぐに帰るので、店員はほとんどふさがりません。別の客も選んでみましょう。'};
+on('mg', function(b){ m = {p: b.dataset.p, s: null}; $('mm').textContent = '営業中…'; cv.scrollIntoView(smooth); });
+function draw(now){ var w = Math.min(1280, Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1))); if (!w) return; var h = Math.round(w * 9 / 16);
+  if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+  c.setTransform(w / 1280, 0, 0, w / 1280, 0, 0);
+  if (m && m.s === null) m.s = now;
+  var t = !m ? 0 : still ? END : Math.min(END, (now - m.s) * SPEED);
+  inside(c, m ? RUN[m.p] : NONE, t, null);
+  if (m && t >= END && !m.fin){ m.fin = 1; $('mm').textContent = SAY[m.p] + (m.p === 'slow' && guess === 'wait' ? '（予告編での予想も当たりです。店員が全員、黙る客を待っていました。）' : ''); } }
+var NONE = sim(2, "none");
+function loop(ms){ if (!seen) return; draw(ms / 1000); requestAnimationFrame(loop); }
+new IntersectionObserver(function(es){ var v = es[es.length - 1].isIntersecting; if (v && !seen){ seen = true; requestAnimationFrame(loop); } else seen = v; }).observe(cv);
+})();</script>
 <script>// ---- 座席（JM教室のPCの配置図。左の列）と、その下のアドベントカレンダー mini 版 ----
 // 2026-12-19、小板「最新の資料に座席表とアドベントカレンダーがないので載せて」。tkoita/Exp の tools/manual/parts/seatmap.js
 // （2026-12-14 のアドベントカレンダー mini 版つき）を写し、ネットワーク応用用に次だけ変えた（Syspro 第9週目の写しと同じ考え方）。
@@ -1575,7 +1765,7 @@ copy Mise_jibun.txt Mise.java</pre>
 })();
 </script><!-- sitefooter:start -->
 <style>.nislab-foot-sp{height:44px}footer.nislab-foot{position:fixed;left:0;right:0;bottom:0;z-index:70;box-sizing:border-box;margin:0;padding:0 16px;max-width:none;background:rgba(220,226,233,.95);backdrop-filter:saturate(150%) blur(10px);-webkit-backdrop-filter:saturate(150%) blur(10px);border-top:1px solid #c2cbd6;font:700 12.5px/1 system-ui,-apple-system,'Segoe UI','Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic UI',Meiryo,sans-serif;color:#52606d}footer.nislab-foot .nf-in{height:34px;display:flex;align-items:center;justify-content:center;gap:0;white-space:nowrap;overflow:hidden}footer.nislab-foot a{color:#1f5fa8;text-decoration:none}footer.nislab-foot a:hover{text-decoration:underline}footer.nislab-foot .sep{margin:0 .8em;color:#9aa5b1;font-weight:400}footer.nislab-foot .nf-upd{font-weight:400;color:#52606d}footer.nislab-foot .nf-upd b{font-weight:700;font-variant-numeric:tabular-nums}@media (max-width:560px){footer.nislab-foot .nf-mail{display:none}footer.nislab-foot .sep2{display:none}footer.nislab-foot{font-size:11px;padding:0 8px}footer.nislab-foot .sep{margin:0 .5em}}@media print{footer.nislab-foot{position:static;background:none;border-top:1px solid #ccc}.nislab-foot-sp{display:none}}</style>
-<div class="nislab-foot-sp" aria-hidden="true"></div><footer class="nislab-foot"><div class="nf-in"><a href="https://nisk.doshisha.ac.jp/" target="_blank" rel="noopener">NISLab (Koita &amp; Kohiga)</a><span class="sep">＋</span><a href="https://zenn.dev/p/nislab" target="_blank" rel="noopener">Zenn</a><span class="sep sep2">｜</span><span class="nf-mail">Koita (<a href="mailto:tkoita@mail.doshisha.ac.jp">tkoita@mail.doshisha.ac.jp</a>)</span><span class="sep">｜</span><span class="nf-upd" title="このページを最後に直した日時">最終更新 <b>2026-12-27 07:51</b></span></div></footer>
+<div class="nislab-foot-sp" aria-hidden="true"></div><footer class="nislab-foot"><div class="nf-in"><a href="https://nisk.doshisha.ac.jp/" target="_blank" rel="noopener">NISLab (Koita &amp; Kohiga)</a><span class="sep">＋</span><a href="https://zenn.dev/p/nislab" target="_blank" rel="noopener">Zenn</a><span class="sep sep2">｜</span><span class="nf-mail">Koita (<a href="mailto:tkoita@mail.doshisha.ac.jp">tkoita@mail.doshisha.ac.jp</a>)</span><span class="sep">｜</span><span class="nf-upd" title="このページを最後に直した日時">最終更新 <b>2026-12-27 11:57</b></span></div></footer>
 <script>(function(){
 var f=document.querySelector('footer.nislab-foot');if(!f)return;
 try{var t=document.querySelector('.topnav,header');if(t){var c=getComputedStyle(t);
